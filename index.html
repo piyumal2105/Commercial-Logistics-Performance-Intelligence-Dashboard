@@ -1,0 +1,4755 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trischel Fabric — Logistics Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --brand: #1a3a5c;
+        --brand2: #0f6e56;
+        --accent: #c8a84b;
+        --danger: #c0392b;
+        --success: #0f6e56;
+        --warn: #e67e22;
+        --bg: #eef1f6;
+        --card: #ffffff;
+        --border: rgba(0, 0, 0, 0.07);
+        --text1: #1a2332;
+        --text2: #4a5568;
+        --text3: #8a95a3;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Barlow", sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+      }
+
+      /* ── HEADER ── */
+      .db-header {
+        background: var(--brand);
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 3px solid var(--accent);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .db-header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .db-logo {
+        width: 40px;
+        height: 40px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 700;
+        font-size: 16px;
+        color: #1a2332;
+        letter-spacing: 0.5px;
+      }
+      .db-title-block h1 {
+        font-family: "Barlow Condensed", sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+        color: #fff;
+        letter-spacing: 0.5px;
+      }
+      .db-title-block p {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 1px;
+      }
+      .db-header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .db-badge {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .db-badge .dot {
+        width: 7px;
+        height: 7px;
+        background: #2ecc71;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .db-date {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* ── ALERT BANNER ── */
+      .alert-banner {
+        background: linear-gradient(90deg, #7b1a1a, #c0392b);
+        padding: 9px 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: #fff;
+        font-weight: 600;
+        border-bottom: 2px solid #922b21;
+      }
+      .alert-banner .alert-items {
+        display: flex;
+        gap: 18px;
+        flex: 1;
+      }
+      .alert-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .alert-item:hover {
+        text-decoration: underline;
+      }
+      .alert-dismiss {
+        margin-left: auto;
+        cursor: pointer;
+        opacity: 0.7;
+        font-size: 16px;
+      }
+      .alert-dismiss:hover {
+        opacity: 1;
+      }
+
+      /* ── NAV ── */
+      .db-nav {
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        gap: 0;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .nav-tabs {
+        display: flex;
+      }
+      .nav-tab {
+        padding: 11px 18px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text2);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.15s;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .nav-tab.active {
+        color: var(--brand);
+        border-bottom-color: var(--accent);
+      }
+      .nav-tab:hover:not(.active) {
+        color: var(--brand);
+        background: rgba(26, 58, 92, 0.04);
+      }
+
+      /* ── FILTERS BAR ── */
+      .filters-bar {
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .filter-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+      .filter-select {
+        padding: 5px 10px;
+        border: 1px solid #dde3ec;
+        border-radius: 6px;
+        font-family: "Barlow", sans-serif;
+        font-size: 12px;
+        color: var(--text1);
+        background: #fff;
+        cursor: pointer;
+        outline: none;
+      }
+      .filter-select:focus {
+        border-color: var(--brand);
+      }
+      .filter-btn {
+        padding: 5px 14px;
+        border-radius: 6px;
+        font-family: "Barlow", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--brand);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .filter-btn:hover {
+        background: #0f2a44;
+      }
+      .filter-reset {
+        background: none;
+        color: var(--text3);
+        border: 1px solid #dde3ec;
+        font-family: "Barlow", sans-serif;
+        font-size: 12px;
+        padding: 5px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      /* ── BODY / PAGES ── */
+      .db-body {
+        padding: 20px 24px;
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+
+      /* ── KPI CARDS ── */
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .kpi-card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 16px 18px 14px;
+        border: 1px solid var(--border);
+        position: relative;
+        overflow: hidden;
+        transition:
+          transform 0.15s,
+          box-shadow 0.15s;
+      }
+      .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+      }
+      .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+      }
+      .kpi-card.blue::before {
+        background: var(--brand);
+      }
+      .kpi-card.gold::before {
+        background: var(--accent);
+      }
+      .kpi-card.green::before {
+        background: var(--success);
+      }
+      .kpi-card.red::before {
+        background: var(--danger);
+      }
+      .kpi-card.orange::before {
+        background: var(--warn);
+      }
+
+      /* Colored left-accent for critical KPIs */
+      .kpi-card.kpi-green-bg {
+        background: linear-gradient(135deg, #f0fdf6, #fff);
+        border-color: #a7f3d0;
+      }
+      .kpi-card.kpi-red-bg {
+        background: linear-gradient(135deg, #fff5f5, #fff);
+        border-color: #fca5a5;
+      }
+      .kpi-card.kpi-gold-bg {
+        background: linear-gradient(135deg, #fffbeb, #fff);
+        border-color: #fcd34d;
+      }
+
+      .kpi-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+      }
+      .kpi-val {
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 1.05;
+        margin: 5px 0 3px;
+      }
+      .kpi-val.green {
+        color: #0f6e56;
+      }
+      .kpi-val.red {
+        color: #c0392b;
+      }
+      .kpi-val.blue {
+        color: #1a3a5c;
+      }
+      .kpi-val.gold {
+        color: #b8900a;
+      }
+      .kpi-val.orange {
+        color: #c9600a;
+      }
+      .kpi-val.neutral {
+        color: var(--text1);
+      }
+      .kpi-sub {
+        font-size: 11px;
+        color: var(--text2);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .kpi-trend {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 10px;
+      }
+      .kpi-trend.up {
+        background: #e8f8f2;
+        color: #0f6e56;
+      }
+      .kpi-trend.down {
+        background: #fdecea;
+        color: var(--danger);
+      }
+      .kpi-trend.neutral {
+        background: #eef2f7;
+        color: #4a5568;
+      }
+      .kpi-icon {
+        position: absolute;
+        top: 13px;
+        right: 13px;
+        font-size: 26px;
+        opacity: 0.1;
+      }
+      .kpi-sparkline {
+        margin-top: 8px;
+      }
+
+      /* ── CARDS & GRIDS ── */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .grid-3-2 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .grid-2-3 {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 18px 20px;
+      }
+      .card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .card-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text1);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+      .card-subtitle {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .card-tag {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 10px;
+        background: #eef2f7;
+        color: var(--text2);
+        white-space: nowrap;
+      }
+
+      .chart-wrap {
+        position: relative;
+        width: 100%;
+      }
+
+      /* ── PERFORMANCE GAUGE ── */
+      .gauge-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 0;
+      }
+      .gauge-label {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+      }
+      .gauge-sublabel {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text1);
+        margin-top: 2px;
+      }
+
+      /* ── HORIZONTAL BARS ── */
+      .bar-h-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .bar-h-label {
+        font-size: 11px;
+        color: var(--text2);
+        width: 95px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .bar-h-track {
+        flex: 1;
+        background: #eef2f7;
+        border-radius: 4px;
+        height: 20px;
+        overflow: hidden;
+      }
+      .bar-h-fill {
+        height: 100%;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        padding-left: 9px;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        transition: width 0.7s ease;
+      }
+      .bar-h-val {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text1);
+        width: 44px;
+      }
+
+      /* ── DONUT LEGEND ── */
+      .donut-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .donut-legend {
+        flex: 1;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .legend-label {
+        font-size: 12px;
+        color: var(--text2);
+        flex: 1;
+      }
+      .legend-val {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text1);
+      }
+      .legend-pct {
+        font-size: 10px;
+        color: var(--text3);
+        margin-left: 4px;
+      }
+
+      /* ── TABLE ── */
+      .carrier-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .carrier-table th {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 0 8px 9px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+      .carrier-table td {
+        font-size: 12px;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text1);
+        vertical-align: middle;
+      }
+      .carrier-table tr:last-child td {
+        border-bottom: none;
+      }
+      .carrier-table tr:hover td {
+        background: #f8f9fb;
+      }
+
+      /* ── STATUS PILLS ── */
+      .status-pill {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 10px;
+        display: inline-block;
+      }
+      .status-pill.good {
+        background: #e8f8f2;
+        color: #0f6e56;
+      }
+      .status-pill.warn {
+        background: #fef4e6;
+        color: #e67e22;
+      }
+      .status-pill.bad {
+        background: #fdecea;
+        color: #c0392b;
+      }
+
+      /* ── DELAY REASON ── */
+      .delay-reason-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .delay-reason-item:last-child {
+        border-bottom: none;
+      }
+      .dr-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dr-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+      .dr-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text1);
+      }
+      .dr-count {
+        font-size: 10px;
+        color: var(--text3);
+      }
+      .dr-bar-wrap {
+        flex: 1;
+        margin: 0 12px;
+        background: #eef2f7;
+        border-radius: 3px;
+        height: 7px;
+      }
+      .dr-bar {
+        height: 7px;
+        border-radius: 3px;
+      }
+      .dr-pct {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text2);
+        width: 36px;
+        text-align: right;
+      }
+
+      /* ── DIVIDER ── */
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 14px 0;
+      }
+
+      /* ── SECTION LABEL ── */
+      .section-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text3);
+        margin-bottom: 10px;
+      }
+
+      /* ── FOOTER ── */
+      .footer-bar {
+        background: var(--brand);
+        padding: 9px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px;
+      }
+      .footer-bar span {
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .footer-bar strong {
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      /* ── NOTIFICATION PANEL ── */
+      .notif-bell {
+        position: relative;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: 18px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .notif-count {
+        background: #c0392b;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        border: 2px solid var(--brand);
+      }
+      .notif-panel {
+        position: absolute;
+        top: 60px;
+        right: 24px;
+        width: 320px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        z-index: 200;
+        display: none;
+      }
+      .notif-panel.open {
+        display: block;
+      }
+      .notif-head {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .notif-head h3 {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text1);
+      }
+      .notif-clear {
+        font-size: 11px;
+        color: var(--brand);
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .notif-item {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        cursor: pointer;
+        transition: background 0.1s;
+      }
+      .notif-item:hover {
+        background: #f8f9fb;
+      }
+      .notif-item:last-child {
+        border-bottom: none;
+      }
+      .notif-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 3px;
+      }
+      .notif-dot.red {
+        background: #c0392b;
+      }
+      .notif-dot.orange {
+        background: #e67e22;
+      }
+      .notif-dot.blue {
+        background: #1a3a5c;
+      }
+      .notif-text {
+        font-size: 12px;
+        color: var(--text1);
+        line-height: 1.4;
+      }
+      .notif-time {
+        font-size: 10px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+
+      /* ── MINI SPARKLINES ── */
+      .spark-row {
+        display: flex;
+        gap: 3px;
+        align-items: flex-end;
+        height: 32px;
+        margin-top: 8px;
+      }
+      .spark-bar {
+        flex: 1;
+        border-radius: 2px 2px 0 0;
+      }
+
+      /* ── SCORECARD ROW (Carrier) ── */
+      .scorecard-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        grid-template-rows: auto auto;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .scorecard {
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        padding: 14px 12px;
+        text-align: center;
+      }
+      .scorecard-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text2);
+        margin-bottom: 6px;
+      }
+      .scorecard-pct {
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .scorecard-sub {
+        font-size: 10px;
+        color: var(--text3);
+        margin-top: 3px;
+      }
+      .scorecard-rating {
+        margin-top: 6px;
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 1100px) {
+        .kpi-row {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .scorecard-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        .kpi-row {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid-2,
+        .grid-3,
+        .grid-3-2,
+        .grid-2-3 {
+          grid-template-columns: 1fr;
+        }
+        .scorecard-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .filters-bar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ══ NOTIFICATION PANEL ══ -->
+    <div class="notif-panel" id="notifPanel">
+      <div class="notif-head">
+        <h3>🔔 Alerts &amp; Notifications</h3>
+        <span class="notif-clear" onclick="clearNotifs()">Mark all read</span>
+      </div>
+      <div class="notif-item">
+        <div class="notif-dot red"></div>
+        <div>
+          <div class="notif-text">
+            <b>SriLankan Cargo</b> — 18-day delay on CMB route. Contract review
+            required.
+          </div>
+          <div class="notif-time">2 minutes ago</div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-dot red"></div>
+        <div>
+          <div class="notif-text">
+            <b>Cotton Poplin 45"</b> stock at 820 — below reorder level (1,200).
+            Order now.
+          </div>
+          <div class="notif-time">15 minutes ago</div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-dot orange"></div>
+        <div>
+          <div class="notif-text">
+            <b>Evergreen Marine</b> on-time rate dropped below 75% this week.
+          </div>
+          <div class="notif-time">1 hour ago</div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-dot orange"></div>
+        <div>
+          <div class="notif-text">
+            Port Congestion alerts up 12% at Colombo this month vs last month.
+          </div>
+          <div class="notif-time">3 hours ago</div>
+        </div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-dot blue"></div>
+        <div>
+          <div class="notif-text">
+            Q2 logistics cost $5.18M — $420K under budget. Strong performance!
+          </div>
+          <div class="notif-time">Today</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="db-root">
+      <!-- ══ HEADER ══ -->
+      <div class="db-header">
+        <div class="db-header-left">
+          <img
+            src="images/logo.png"
+            alt="Company Logo"
+            style="width: 100px; height: auto"
+          />
+          <div class="db-title-block">
+            <h1>TRISCHEL FABRIC (PVT) LTD &nbsp;·&nbsp; MAS FABRIC PARK</h1>
+            <p>Commercial &amp; Logistics Performance Intelligence</p>
+          </div>
+        </div>
+        <div class="db-header-right">
+          <div class="db-badge"><span class="dot"></span>Live Data</div>
+          <div class="db-date">H1 FY 2026 &nbsp;|&nbsp; Updated: June 2026</div>
+          <div class="notif-bell" onclick="toggleNotif()">
+            <i class="ti ti-bell"></i>
+            <span id="notifCount" class="notif-count">4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ALERT BANNER ══ -->
+      <div class="alert-banner" id="alertBanner">
+        <i class="ti ti-alert-triangle" style="font-size: 16px"></i>
+        <strong style="margin-right: 8px">ACTIVE ALERTS:</strong>
+        <div class="alert-items">
+          <span class="alert-item"
+            ><i class="ti ti-truck-off"></i> SriLankan Cargo — 18-day delay
+            (CMB)</span
+          >
+          <span class="alert-item"
+            ><i class="ti ti-package-off"></i> Cotton Poplin 45" — Critical
+            stock shortage</span
+          >
+          <span class="alert-item"
+            ><i class="ti ti-anchor"></i> Port Congestion — Colombo ↑12%</span
+          >
+        </div>
+        <span
+          class="alert-dismiss"
+          onclick="
+            document.getElementById('alertBanner').style.display = 'none'
+          "
+          >✕</span
+        >
+      </div>
+
+      <!-- ══ NAV ══ -->
+      <div class="db-nav">
+        <div class="nav-tabs">
+          <div class="nav-tab active" onclick="showPage('overview', this)">
+            <i class="ti ti-layout-dashboard"></i>Overview
+          </div>
+          <div class="nav-tab" onclick="showPage('delay', this)">
+            <i class="ti ti-clock-exclamation"></i>Delay Analysis
+          </div>
+          <div class="nav-tab" onclick="showPage('cost', this)">
+            <i class="ti ti-currency-dollar"></i>Cost Optimization
+          </div>
+          <div class="nav-tab" onclick="showPage('carrier', this)">
+            <i class="ti ti-truck"></i>Carrier Performance
+          </div>
+          <div class="nav-tab" onclick="showPage('inventory', this)">
+            <i class="ti ti-packages"></i>Inventory
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FILTERS BAR ══ -->
+      <div class="filters-bar">
+        <span class="filter-label"><i class="ti ti-filter"></i> Filters:</span>
+        <select class="filter-select" id="fPeriod" onchange="applyFilters()">
+          <option value="q2">Q2 FY2026 (Apr–Jun)</option>
+          <option value="q1">Q1 FY2026 (Jan–Mar)</option>
+          <option value="h1">H1 FY2026 (Jan–Jun)</option>
+        </select>
+        <select class="filter-select" id="fMode" onchange="applyFilters()">
+          <option value="all">All Transport Modes</option>
+          <option value="air">Air Freight Only</option>
+          <option value="sea">Sea Freight Only</option>
+        </select>
+        <select class="filter-select" id="fCarrier" onchange="applyFilters()">
+          <option value="all">All Carriers</option>
+          <option value="maersk">Maersk Line</option>
+          <option value="emirates">Emirates SkyCargo</option>
+          <option value="msc">MSC Logistics</option>
+          <option value="evergreen">Evergreen Marine</option>
+          <option value="srilankan">SriLankan Cargo</option>
+          <option value="cma">CMA CGM</option>
+          <option value="qatar">Qatar Airways Cargo</option>
+          <option value="hapag">Hapag-Lloyd</option>
+          <option value="fedex">FedEx International</option>
+          <option value="yang">Yang Ming</option>
+        </select>
+        <select class="filter-select" id="fDest" onchange="applyFilters()">
+          <option value="all">All Destinations</option>
+          <option value="cmb">Colombo</option>
+          <option value="dxb">Dubai</option>
+          <option value="sin">Singapore</option>
+          <option value="rtm">Rotterdam</option>
+          <option value="ham">Hamburg</option>
+          <option value="hkg">Hong Kong</option>
+          <option value="bom">Mumbai</option>
+          <option value="khi">Karachi</option>
+          <option value="lon">London</option>
+          <option value="nyc">New York</option>
+          <option value="sha">Shanghai</option>
+          <option value="jnb">Johannesburg</option>
+        </select>
+        <button class="filter-reset" onclick="resetFilters()">Reset</button>
+        <span
+          id="filterNote"
+          style="
+            font-size: 11px;
+            color: #0f6e56;
+            font-weight: 600;
+            display: none;
+          "
+          >✓ Filters applied</span
+        >
+      </div>
+
+      <div class="db-body">
+        <!-- ══════════════════════════════════════════
+         PAGE: OVERVIEW
+    ══════════════════════════════════════════ -->
+        <div id="page-overview" class="page active">
+          <!-- KPI CARDS — big numbers, semantic colors -->
+          <div class="kpi-row">
+            <div class="kpi-card blue">
+              <div class="kpi-label">Total Shipments</div>
+              <div class="kpi-val neutral" id="kpi-total-shipments">3,231</div>
+              <div class="kpi-sub">
+                Q2 FY2026 <span class="kpi-trend up">↑ 8.3%</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-box"></i></div>
+              <div class="spark-row" id="sk-shipments"></div>
+            </div>
+            <div class="kpi-card green kpi-green-bg">
+              <div class="kpi-label">✅ On-Time Delivery</div>
+              <div class="kpi-val green" id="kpi-ontime-pct">83.1%</div>
+              <div class="kpi-sub">
+                vs 78.1% last Q <span class="kpi-trend up">↑ 4.3pt</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-circle-check"></i></div>
+              <div class="spark-row" id="sk-ontime"></div>
+            </div>
+            <div class="kpi-card red kpi-red-bg">
+              <div class="kpi-label">🔴 Avg Delay</div>
+              <div class="kpi-val red" id="kpi-avg-delay">3.4d</div>
+              <div class="kpi-sub">
+                Target ≤ 3.0d <span class="kpi-trend down">Above Target</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-clock"></i></div>
+              <div class="spark-row" id="sk-delay"></div>
+            </div>
+            <div class="kpi-card gold kpi-gold-bg">
+              <div class="kpi-label">💰 Total Cost</div>
+              <div class="kpi-val gold" id="kpi-total-cost">$5.18M</div>
+              <div class="kpi-sub">
+                Budget $5.6M <span class="kpi-trend up">↓ 7.5% Under</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-coin"></i></div>
+              <div class="spark-row" id="sk-cost"></div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-label">Cost per KG</div>
+              <div class="kpi-val orange" id="kpi-cost-per-kg">$4.24</div>
+              <div class="kpi-sub">
+                vs $4.72 last Q <span class="kpi-trend up">↓ 11%</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-weight"></i></div>
+              <div class="spark-row" id="sk-cpkg"></div>
+            </div>
+          </div>
+
+          <!-- MAIN CHARTS ROW -->
+          <div class="grid-3-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">
+                    Monthly Shipment Volume &amp; On-Time Rate
+                  </div>
+                  <div class="card-subtitle">
+                    Jan – Jun 2026 · Bars = shipments, Line = on-time %
+                  </div>
+                </div>
+                <div class="card-tag">Trend</div>
+              </div>
+              <div class="chart-wrap" style="height: 220px">
+                <canvas id="c-monthly"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Shipment Status</div>
+                  <div class="card-subtitle">On Time vs Delayed — Q2</div>
+                </div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: center;
+                  margin-bottom: 12px;
+                "
+              >
+                <canvas id="c-status" width="140" height="140"></canvas>
+              </div>
+              <div class="donut-legend" id="legend-ontime">
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #0f6e56"></div>
+                  <span class="legend-label">On Time</span>
+                  <span class="legend-val" id="legend-ontime-cnt">2,683</span
+                  ><span class="legend-pct" id="legend-ontime-pct"
+                    >83.1% 🟢</span
+                  >
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #c0392b"></div>
+                  <span class="legend-label">Delayed</span>
+                  <span class="legend-val" id="legend-delayed-cnt">548</span
+                  ><span class="legend-pct" id="legend-delayed-pct"
+                    >16.9% 🔴</span
+                  >
+                </div>
+                <div class="divider"></div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #1a3a5c"></div>
+                  <span class="legend-label">Sea Freight</span>
+                  <span class="legend-val" id="legend-sea-cnt">2,143</span
+                  ><span class="legend-pct" id="legend-sea-pct">66%</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background: #c8a84b"></div>
+                  <span class="legend-label">Air Freight</span>
+                  <span class="legend-val" id="legend-air-cnt">1,088</span
+                  ><span class="legend-pct" id="legend-air-pct">34%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECOND ROW -->
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Top Delay Reasons</div>
+                <div class="card-tag">548 delays</div>
+              </div>
+              <div class="delay-reason-item">
+                <div class="dr-left">
+                  <div
+                    class="dr-icon"
+                    style="background: #fdecea; color: #c0392b"
+                  >
+                    <i class="ti ti-anchor"></i>
+                  </div>
+                  <div>
+                    <div class="dr-name">Port Congestion</div>
+                    <div class="dr-count">178 occurrences</div>
+                  </div>
+                </div>
+                <div class="dr-bar-wrap">
+                  <div
+                    class="dr-bar"
+                    style="background: #c0392b; width: 82%"
+                  ></div>
+                </div>
+                <div class="dr-pct">32%</div>
+              </div>
+              <div class="delay-reason-item">
+                <div class="dr-left">
+                  <div
+                    class="dr-icon"
+                    style="background: #fef4e6; color: #e67e22"
+                  >
+                    <i class="ti ti-file-invoice"></i>
+                  </div>
+                  <div>
+                    <div class="dr-name">Customs Clearance</div>
+                    <div class="dr-count">149 occurrences</div>
+                  </div>
+                </div>
+                <div class="dr-bar-wrap">
+                  <div
+                    class="dr-bar"
+                    style="background: #e67e22; width: 68%"
+                  ></div>
+                </div>
+                <div class="dr-pct">27%</div>
+              </div>
+              <div class="delay-reason-item">
+                <div class="dr-left">
+                  <div
+                    class="dr-icon"
+                    style="background: #e8f0fe; color: #1a3a5c"
+                  >
+                    <i class="ti ti-cloud-storm"></i>
+                  </div>
+                  <div>
+                    <div class="dr-name">Weather Disruption</div>
+                    <div class="dr-count">98 occurrences</div>
+                  </div>
+                </div>
+                <div class="dr-bar-wrap">
+                  <div
+                    class="dr-bar"
+                    style="background: #1a3a5c; width: 45%"
+                  ></div>
+                </div>
+                <div class="dr-pct">18%</div>
+              </div>
+              <div class="delay-reason-item">
+                <div class="dr-left">
+                  <div
+                    class="dr-icon"
+                    style="background: #e8f8f2; color: #0f6e56"
+                  >
+                    <i class="ti ti-clipboard-list"></i>
+                  </div>
+                  <div>
+                    <div class="dr-name">Documentation</div>
+                    <div class="dr-count">74 occurrences</div>
+                  </div>
+                </div>
+                <div class="dr-bar-wrap">
+                  <div
+                    class="dr-bar"
+                    style="background: #0f6e56; width: 34%"
+                  ></div>
+                </div>
+                <div class="dr-pct">14%</div>
+              </div>
+              <div class="delay-reason-item">
+                <div class="dr-left">
+                  <div
+                    class="dr-icon"
+                    style="background: #f3f0fd; color: #6c5ce7"
+                  >
+                    <i class="ti ti-tools"></i>
+                  </div>
+                  <div>
+                    <div class="dr-name">Vehicle Breakdown</div>
+                    <div class="dr-count">49 occurrences</div>
+                  </div>
+                </div>
+                <div class="dr-bar-wrap">
+                  <div
+                    class="dr-bar"
+                    style="background: #6c5ce7; width: 20%"
+                  ></div>
+                </div>
+                <div class="dr-pct">9%</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Transport Mode Analysis</div>
+              </div>
+              <div class="section-label">Avg Delay by Mode</div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Air Freight</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 29%; background: #0f6e56"
+                  >
+                    2.1d
+                  </div>
+                </div>
+                <div class="bar-h-val" style="color: #0f6e56; font-weight: 700">
+                  2.1d 🟢
+                </div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Sea Freight</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 68%; background: #c0392b"
+                  >
+                    4.8d
+                  </div>
+                </div>
+                <div class="bar-h-val" style="color: #c0392b; font-weight: 700">
+                  4.8d 🔴
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="section-label">Cost by Mode</div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Air Freight</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 88%; background: #c8a84b"
+                  >
+                    $1.89M
+                  </div>
+                </div>
+                <div class="bar-h-val">$1.89M</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Sea Freight</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 13%; background: #0f6e56"
+                  >
+                    $0.25M
+                  </div>
+                </div>
+                <div class="bar-h-val">$0.25M</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Carrier Scorecard</div>
+                <div class="card-tag">Q2 FY2026</div>
+              </div>
+              <table class="carrier-table">
+                <tr>
+                  <th>Carrier</th>
+                  <th>On-Time</th>
+                  <th>Avg Delay</th>
+                  <th>Rating</th>
+                </tr>
+                <tr>
+                  <td><b>Maersk Line</b></td>
+                  <td style="color: #0f6e56; font-weight: 700">91% 🟢</td>
+                  <td>1.8d</td>
+                  <td><span class="status-pill good">Excellent</span></td>
+                </tr>
+                <tr>
+                  <td><b>Emirates SkyCargo</b></td>
+                  <td style="color: #0f6e56; font-weight: 700">88% 🟢</td>
+                  <td>2.1d</td>
+                  <td><span class="status-pill good">Good</span></td>
+                </tr>
+                <tr>
+                  <td><b>MSC Logistics</b></td>
+                  <td style="color: #e67e22; font-weight: 700">79% 🟡</td>
+                  <td>3.9d</td>
+                  <td><span class="status-pill warn">Average</span></td>
+                </tr>
+                <tr>
+                  <td><b>Evergreen</b></td>
+                  <td style="color: #e67e22; font-weight: 700">74% 🟡</td>
+                  <td>5.2d</td>
+                  <td><span class="status-pill warn">Review</span></td>
+                </tr>
+                <tr>
+                  <td><b>SriLankan Cargo</b></td>
+                  <td style="color: #c0392b; font-weight: 700">63% 🔴</td>
+                  <td>7.1d</td>
+                  <td><span class="status-pill bad">Poor</span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+         PAGE: DELAY ANALYSIS
+    ══════════════════════════════════════════ -->
+        <div id="page-delay" class="page">
+          <div class="kpi-row">
+            <div class="kpi-card red kpi-red-bg">
+              <div class="kpi-label">🔴 Total Delayed</div>
+              <div class="kpi-val red" id="kpi-d-delayed">548</div>
+              <div class="kpi-sub">of 3,231 shipments</div>
+              <div class="kpi-icon"><i class="ti ti-alert-circle"></i></div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-label">⚠️ Avg Delay Days</div>
+              <div class="kpi-val orange" id="kpi-d-avg-delay">3.4</div>
+              <div class="kpi-sub">
+                Target: ≤ 3.0 days <span class="kpi-trend down">Above</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-clock"></i></div>
+            </div>
+            <div class="kpi-card blue">
+              <div class="kpi-label">Max Delay Observed</div>
+              <div class="kpi-val neutral">18d</div>
+              <div class="kpi-sub">SriLankan — CMB route (H1 worst)</div>
+              <div class="kpi-icon"><i class="ti ti-clock-off"></i></div>
+            </div>
+            <div class="kpi-card green kpi-green-bg">
+              <div class="kpi-label">✅ Delay Reduction</div>
+              <div class="kpi-val green">24%</div>
+              <div class="kpi-sub">
+                vs Q1 FY2026 <span class="kpi-trend up">Improving</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-trending-down"></i></div>
+            </div>
+            <div class="kpi-card gold">
+              <div class="kpi-label">💸 Cost of Delays</div>
+              <div class="kpi-val gold">$372K</div>
+              <div class="kpi-sub">Estimated penalty cost</div>
+              <div class="kpi-icon"><i class="ti ti-receipt"></i></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Delay Trend — Monthly</div>
+                  <div class="card-subtitle">
+                    Jan–Jun 2026 · Decreasing trend 📉
+                  </div>
+                </div>
+                <div
+                  class="card-tag"
+                  style="background: #e8f8f2; color: #0f6e56"
+                >
+                  ↓ Improving
+                </div>
+              </div>
+              <div class="chart-wrap" style="height: 210px">
+                <canvas id="c-delay-trend"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">
+                    Delay Reasons — Impact Distribution
+                  </div>
+                  <div class="card-subtitle">
+                    By total delay-days contributed
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrap" style="height: 210px">
+                <canvas id="c-delay-reason"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Delay by Destination</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Colombo</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 80%; background: #c0392b"
+                  >
+                    42
+                  </div>
+                </div>
+                <div class="bar-h-val" style="color: #c0392b">42 🔴</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Dubai</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 60%; background: #e67e22"
+                  >
+                    32
+                  </div>
+                </div>
+                <div class="bar-h-val" style="color: #e67e22">32 🟡</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Singapore</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 48%; background: #c8a84b"
+                  >
+                    25
+                  </div>
+                </div>
+                <div class="bar-h-val">25</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Rotterdam</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 36%; background: #1a3a5c"
+                  >
+                    19
+                  </div>
+                </div>
+                <div class="bar-h-val">19</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Hamburg</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 23%; background: #0f6e56"
+                  >
+                    12
+                  </div>
+                </div>
+                <div class="bar-h-val" style="color: #0f6e56">12 🟢</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Delays by Transport Mode</div>
+              </div>
+              <div class="chart-wrap" style="height: 170px">
+                <canvas id="c-mode-delay"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Delay Severity Buckets</div>
+              </div>
+              <div style="margin-top: 6px">
+                <div class="delay-reason-item">
+                  <div class="dr-left">
+                    <div
+                      class="dr-icon"
+                      style="background: #fef4e6; color: #e67e22"
+                    >
+                      <i class="ti ti-clock"></i>
+                    </div>
+                    <div>
+                      <div class="dr-name">1–3 days (Minor)</div>
+                      <div class="dr-count">Manageable</div>
+                    </div>
+                  </div>
+                  <div class="dr-bar-wrap">
+                    <div
+                      class="dr-bar"
+                      style="background: #e67e22; width: 70%"
+                    ></div>
+                  </div>
+                  <div class="dr-pct" style="color: #e67e22">268</div>
+                </div>
+                <div class="delay-reason-item">
+                  <div class="dr-left">
+                    <div
+                      class="dr-icon"
+                      style="background: #fdecea; color: #c0392b"
+                    >
+                      <i class="ti ti-clock-2"></i>
+                    </div>
+                    <div>
+                      <div class="dr-name">4–7 days (Significant)</div>
+                      <div class="dr-count">Escalate</div>
+                    </div>
+                  </div>
+                  <div class="dr-bar-wrap">
+                    <div
+                      class="dr-bar"
+                      style="background: #c0392b; width: 46%"
+                    ></div>
+                  </div>
+                  <div class="dr-pct" style="color: #c0392b">178</div>
+                </div>
+                <div class="delay-reason-item">
+                  <div class="dr-left">
+                    <div
+                      class="dr-icon"
+                      style="background: #f9e4e4; color: #922b21"
+                    >
+                      <i class="ti ti-alert-triangle"></i>
+                    </div>
+                    <div>
+                      <div class="dr-name">8+ days (Critical)</div>
+                      <div class="dr-count">Urgent action</div>
+                    </div>
+                  </div>
+                  <div class="dr-bar-wrap">
+                    <div
+                      class="dr-bar"
+                      style="background: #922b21; width: 25%"
+                    ></div>
+                  </div>
+                  <div class="dr-pct" style="color: #922b21">102</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+         PAGE: COST OPTIMIZATION
+    ══════════════════════════════════════════ -->
+        <div id="page-cost" class="page">
+          <div class="kpi-row">
+            <div class="kpi-card gold kpi-gold-bg">
+              <div class="kpi-label">💰 Total Cost Q2</div>
+              <div class="kpi-val gold" id="kpi-c-total">$5.18M</div>
+              <div class="kpi-sub">
+                Budget: $5.6M <span class="kpi-trend up">Under Budget ✓</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-coin"></i></div>
+            </div>
+            <div class="kpi-card green kpi-green-bg">
+              <div class="kpi-label">✅ Cost per KG</div>
+              <div class="kpi-val green" id="kpi-c-cpkg">$4.24</div>
+              <div class="kpi-sub">
+                Target: $4.50 <span class="kpi-trend up">↓ 7%</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-weight"></i></div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-label">✅ Savings vs Budget</div>
+              <div class="kpi-val green">$420K</div>
+              <div class="kpi-sub">7.5% budget saving</div>
+              <div class="kpi-icon"><i class="ti ti-trending-down"></i></div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-label">⚠️ Air vs Sea Ratio</div>
+              <div class="kpi-val orange">88:12</div>
+              <div class="kpi-sub">
+                Target: 75:25 <span class="kpi-trend down">Action needed</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-plane-off"></i></div>
+            </div>
+            <div class="kpi-card red">
+              <div class="kpi-label">🔴 Overweight Penalty</div>
+              <div class="kpi-val red">$61K</div>
+              <div class="kpi-sub">46 shipments flagged</div>
+              <div class="kpi-icon"><i class="ti ti-receipt-off"></i></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Monthly Cost Trend</div>
+                  <div class="card-subtitle">
+                    Actual vs Budget · Jan–Jun 2026
+                  </div>
+                </div>
+                <div
+                  class="card-tag"
+                  style="background: #e8f8f2; color: #0f6e56"
+                >
+                  Under Budget ✓
+                </div>
+              </div>
+              <div class="chart-wrap" style="height: 210px">
+                <canvas id="c-cost-trend"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Cost vs Weight — Scatter</div>
+                  <div class="card-subtitle">Identifying cost outliers</div>
+                </div>
+              </div>
+              <div class="chart-wrap" style="height: 210px">
+                <canvas id="c-scatter"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Cost by Carrier</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Emirates</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 90%; background: #c8a84b"
+                  >
+                    $894K
+                  </div>
+                </div>
+                <div class="bar-h-val">$894K</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">MSC</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 51%; background: #1a3a5c"
+                  >
+                    $512K
+                  </div>
+                </div>
+                <div class="bar-h-val">$512K</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Maersk</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 34%; background: #0f6e56"
+                  >
+                    $341K
+                  </div>
+                </div>
+                <div class="bar-h-val">$341K</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">Evergreen</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 22%; background: #e67e22"
+                  >
+                    $218K
+                  </div>
+                </div>
+                <div class="bar-h-val">$218K</div>
+              </div>
+              <div class="bar-h-item">
+                <div class="bar-h-label">SriLankan</div>
+                <div class="bar-h-track">
+                  <div
+                    class="bar-h-fill"
+                    style="width: 17%; background: #c0392b"
+                  >
+                    $175K
+                  </div>
+                </div>
+                <div class="bar-h-val">$175K</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Cost Breakdown by Category</div>
+              </div>
+              <div class="chart-wrap" style="height: 180px">
+                <canvas id="c-cost-cat"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎯 Cost Optimization Targets</div>
+              </div>
+              <div style="margin-top: 6px">
+                <div class="delay-reason-item">
+                  <div class="dr-left">
+                    <div
+                      class="dr-icon"
+                      style="background: #e8f8f2; color: #0f6e56"
+                    >
+                      <i class="ti ti-trending-down"></i>
+                    </div>
+                    <div>
+                      <div class="dr-name">Sea freight shift</div>
+                      <div class="dr-count">Potential saving</div>
+                    </div>
+                  </div>
+                  <div
+                    class="dr-pct"
+                    style="color: #0f6e56; font-weight: 700; font-size: 14px"
+                  >
+                    $85K
+                  </div>
+                </div>
+                <div class="delay-reason-item">
+                  <div class="dr-left">
+                    <div
+                      class="dr-icon"
+                      style="background: #e8f0fe; color: #1a3a5c"
+                    >
+                      <i class="ti ti-package"></i>
+                    </div>
+                    <div>
+                      <div class="dr-name">Consolidation</div>
+                      <div class="dr-count">Merge small shipments</div>
+                    </div>
+                  </div>
+                  <div
+                    class="dr-pct"
+                    style="color: #1a3a5c; font-weight: 700; font-size: 14px"
+                  >
+                    $42K
+                  </div>
+                </div>
+                <div class="delay-reason-item">
+                  <div class="dr-left">
+                    <div
+                      class="dr-icon"
+                      style="background: #fef4e6; color: #e67e22"
+                    >
+                      <i class="ti ti-file-check"></i>
+                    </div>
+                    <div>
+                      <div class="dr-name">Customs pre-filing</div>
+                      <div class="dr-count">Reduce penalties</div>
+                    </div>
+                  </div>
+                  <div
+                    class="dr-pct"
+                    style="color: #e67e22; font-weight: 700; font-size: 14px"
+                  >
+                    $23K
+                  </div>
+                </div>
+                <div
+                  style="
+                    padding-top: 10px;
+                    border-top: 2px solid #eef2f7;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <span
+                    style="
+                      font-size: 11px;
+                      font-weight: 700;
+                      color: var(--text2);
+                    "
+                    >Total Potential Savings</span
+                  >
+                  <span
+                    style="
+                      font-family: &quot;Barlow Condensed&quot;, sans-serif;
+                      font-size: 24px;
+                      font-weight: 700;
+                      color: #0f6e56;
+                    "
+                    >$375K 🟢</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+         PAGE: CARRIER PERFORMANCE
+    ══════════════════════════════════════════ -->
+        <div id="page-carrier" class="page">
+          <div class="kpi-row">
+            <div class="kpi-card blue">
+              <div class="kpi-label">Active Carriers</div>
+              <div class="kpi-val neutral">10</div>
+              <div class="kpi-sub">Across 28 routes</div>
+              <div class="kpi-icon"><i class="ti ti-truck"></i></div>
+            </div>
+            <div class="kpi-card green kpi-green-bg">
+              <div class="kpi-label">✅ Best Performer</div>
+              <div class="kpi-val green">Maersk</div>
+              <div class="kpi-sub">91% on-time rate</div>
+              <div class="kpi-icon"><i class="ti ti-award"></i></div>
+            </div>
+            <div class="kpi-card red kpi-red-bg">
+              <div class="kpi-label">🔴 Needs Review</div>
+              <div class="kpi-val red">3</div>
+              <div class="kpi-sub">SriLankan, Evergreen, Yang Ming</div>
+              <div class="kpi-icon"><i class="ti ti-alert-triangle"></i></div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-label">⚠️ Fleet Avg Delay</div>
+              <div class="kpi-val orange">3.7d</div>
+              <div class="kpi-sub">
+                Target: 3.0d <span class="kpi-trend down">Above</span>
+              </div>
+              <div class="kpi-icon"><i class="ti ti-clock-pause"></i></div>
+            </div>
+            <div class="kpi-card gold">
+              <div class="kpi-label">Contract Renewals</div>
+              <div class="kpi-val neutral">4</div>
+              <div class="kpi-sub">Due in Q3–Q4 2026</div>
+              <div class="kpi-icon"><i class="ti ti-calendar"></i></div>
+            </div>
+          </div>
+
+          <!-- CARRIER SCORECARDS -->
+          <div class="scorecard-grid">
+            <div class="scorecard">
+              <div class="scorecard-name">MAERSK LINE</div>
+              <div class="scorecard-pct" style="color: #0f6e56">91%</div>
+              <div class="scorecard-sub">On-Time · 1.8d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill good">Excellent 🟢</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">EMIRATES SKYCARGO</div>
+              <div class="scorecard-pct" style="color: #0f6e56">88%</div>
+              <div class="scorecard-sub">On-Time · 2.1d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill good">Good 🟢</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">MSC LOGISTICS</div>
+              <div class="scorecard-pct" style="color: #e67e22">79%</div>
+              <div class="scorecard-sub">On-Time · 3.9d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill warn">Average 🟡</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">EVERGREEN MARINE</div>
+              <div class="scorecard-pct" style="color: #e67e22">74%</div>
+              <div class="scorecard-sub">On-Time · 5.2d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill warn">Review 🟡</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">SRILANKAN CARGO</div>
+              <div class="scorecard-pct" style="color: #c0392b">63%</div>
+              <div class="scorecard-sub">On-Time · 7.1d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill bad">Poor 🔴</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">CMA CGM</div>
+              <div class="scorecard-pct" style="color: #0f6e56">83%</div>
+              <div class="scorecard-sub">On-Time · 2.8d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill good">Good 🟢</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">QATAR AIRWAYS CARGO</div>
+              <div class="scorecard-pct" style="color: #0f6e56">86%</div>
+              <div class="scorecard-sub">On-Time · 2.4d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill good">Good 🟢</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">HAPAG-LLOYD</div>
+              <div class="scorecard-pct" style="color: #0f6e56">87%</div>
+              <div class="scorecard-sub">On-Time · 2.2d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill good">Good 🟢</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">FEDEX INTERNATIONAL</div>
+              <div class="scorecard-pct" style="color: #0f6e56">92%</div>
+              <div class="scorecard-sub">On-Time · 1.5d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill good">Excellent 🟢</span>
+              </div>
+            </div>
+            <div class="scorecard">
+              <div class="scorecard-name">YANG MING</div>
+              <div class="scorecard-pct" style="color: #e67e22">76%</div>
+              <div class="scorecard-sub">On-Time · 4.4d avg delay</div>
+              <div class="scorecard-rating">
+                <span class="status-pill warn">Review 🟡</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Carrier On-Time Performance</div>
+                  <div class="card-subtitle">
+                    Green ≥85% · Orange 70–84% · Red &lt;70%
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrap" style="height: 230px">
+                <canvas id="c-carrier-bar"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Carrier Avg Delay Days</div>
+                  <div class="card-subtitle">Lower is better</div>
+                </div>
+              </div>
+              <div class="chart-wrap" style="height: 230px">
+                <canvas id="c-carrier-delay"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 14px">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Full Carrier Performance Matrix</div>
+              </div>
+              <div class="card-tag">Q2 FY2026</div>
+            </div>
+            <table class="carrier-table" style="width: 100%">
+              <tr>
+                <th>Carrier</th>
+                <th>Shipments</th>
+                <th>On-Time</th>
+                <th>On-Time %</th>
+                <th>Avg Delay</th>
+                <th>Total Cost</th>
+                <th>Cost/KG</th>
+                <th>Rating</th>
+                <th>Action</th>
+              </tr>
+              <tr>
+                <td><b>Maersk Line</b></td>
+                <td>782</td>
+                <td>711</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 91%;
+                          background: #0f6e56;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #0f6e56; font-weight: 700">91% 🟢</span>
+                  </div>
+                </td>
+                <td style="color: #0f6e56">1.8d</td>
+                <td>$821K</td>
+                <td>$3.82</td>
+                <td><span class="status-pill good">Excellent</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #0f6e56; font-weight: 600"
+                    >Retain ✓</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>Emirates SkyCargo</b></td>
+                <td>724</td>
+                <td>637</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 88%;
+                          background: #1a3a5c;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #0f6e56; font-weight: 700">88% 🟢</span>
+                  </div>
+                </td>
+                <td style="color: #0f6e56">2.1d</td>
+                <td>$2.16M</td>
+                <td>$5.91</td>
+                <td><span class="status-pill good">Good</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #1a3a5c; font-weight: 600"
+                    >Retain ✓</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>MSC Logistics</b></td>
+                <td>854</td>
+                <td>675</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 79%;
+                          background: #c8a84b;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #e67e22; font-weight: 700">79% 🟡</span>
+                  </div>
+                </td>
+                <td style="color: #e67e22">3.9d</td>
+                <td>$1.24M</td>
+                <td>$4.24</td>
+                <td><span class="status-pill warn">Average</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #e67e22; font-weight: 600"
+                    >Monitor ⚠</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>Evergreen Marine</b></td>
+                <td>496</td>
+                <td>367</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 74%;
+                          background: #e67e22;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #e67e22; font-weight: 700">74% 🟡</span>
+                  </div>
+                </td>
+                <td style="color: #e67e22">5.2d</td>
+                <td>$527K</td>
+                <td>$3.44</td>
+                <td><span class="status-pill warn">Review</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #e67e22; font-weight: 600"
+                    >Review ⚠</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>SriLankan Cargo</b></td>
+                <td>360</td>
+                <td>228</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #fdecea;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 63%;
+                          background: #c0392b;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #c0392b; font-weight: 700">63% 🔴</span>
+                  </div>
+                </td>
+                <td style="color: #c0392b; font-weight: 700">7.1d</td>
+                <td>$422K</td>
+                <td>$3.18</td>
+                <td><span class="status-pill bad">Poor</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #c0392b; font-weight: 600"
+                    >Escalate ✗</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>CMA CGM</b></td>
+                <td>618</td>
+                <td>513</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 83%;
+                          background: #0f6e56;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #0f6e56; font-weight: 700">83% 🟢</span>
+                  </div>
+                </td>
+                <td style="color: #0f6e56">2.8d</td>
+                <td>$684K</td>
+                <td>$3.96</td>
+                <td><span class="status-pill good">Good</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #0f6e56; font-weight: 600"
+                    >Retain ✓</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>Qatar Airways Cargo</b></td>
+                <td>298</td>
+                <td>256</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 86%;
+                          background: #0f6e56;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #0f6e56; font-weight: 700">86% 🟢</span>
+                  </div>
+                </td>
+                <td style="color: #0f6e56">2.4d</td>
+                <td>$892K</td>
+                <td>$6.72</td>
+                <td><span class="status-pill good">Good</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #0f6e56; font-weight: 600"
+                    >Retain ✓</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>Hapag-Lloyd</b></td>
+                <td>412</td>
+                <td>358</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 87%;
+                          background: #0f6e56;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #0f6e56; font-weight: 700">87% 🟢</span>
+                  </div>
+                </td>
+                <td style="color: #0f6e56">2.2d</td>
+                <td>$548K</td>
+                <td>$3.68</td>
+                <td><span class="status-pill good">Good</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #0f6e56; font-weight: 600"
+                    >Retain ✓</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>FedEx International</b></td>
+                <td>186</td>
+                <td>171</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 92%;
+                          background: #0f6e56;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #0f6e56; font-weight: 700">92% 🟢</span>
+                  </div>
+                </td>
+                <td style="color: #0f6e56">1.5d</td>
+                <td>$698K</td>
+                <td>$8.24</td>
+                <td><span class="status-pill good">Excellent</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #0f6e56; font-weight: 600"
+                    >Retain ✓</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td><b>Yang Ming</b></td>
+                <td>321</td>
+                <td>244</td>
+                <td>
+                  <div style="display: flex; align-items: center; gap: 6px">
+                    <div
+                      style="
+                        width: 60px;
+                        background: #eef2f7;
+                        border-radius: 3px;
+                        height: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 76%;
+                          background: #c8a84b;
+                          height: 7px;
+                          border-radius: 3px;
+                        "
+                      ></div>
+                    </div>
+                    <span style="color: #e67e22; font-weight: 700">76% 🟡</span>
+                  </div>
+                </td>
+                <td style="color: #e67e22">4.4d</td>
+                <td>$378K</td>
+                <td>$3.24</td>
+                <td><span class="status-pill warn">Review</span></td>
+                <td>
+                  <span
+                    style="font-size: 11px; color: #e67e22; font-weight: 600"
+                    >Monitor ⚠</span
+                  >
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+         PAGE: INVENTORY
+    ══════════════════════════════════════════ -->
+        <div id="page-inventory" class="page">
+          <div class="kpi-row">
+            <div class="kpi-card blue">
+              <div class="kpi-label">Total SKUs</div>
+              <div class="kpi-val neutral">284</div>
+              <div class="kpi-sub">Active product lines</div>
+              <div class="kpi-icon"><i class="ti ti-packages"></i></div>
+            </div>
+            <div class="kpi-card red kpi-red-bg">
+              <div class="kpi-label">🔴 Reorder Alerts</div>
+              <div class="kpi-val red">37</div>
+              <div class="kpi-sub">Below reorder level</div>
+              <div class="kpi-icon"><i class="ti ti-alert-circle"></i></div>
+            </div>
+            <div class="kpi-card green kpi-green-bg">
+              <div class="kpi-label">✅ Healthy Stock</div>
+              <div class="kpi-val green">247</div>
+              <div class="kpi-sub">87% SKUs adequate</div>
+              <div class="kpi-icon"><i class="ti ti-circle-check"></i></div>
+            </div>
+            <div class="kpi-card gold kpi-gold-bg">
+              <div class="kpi-label">💰 Stock Value</div>
+              <div class="kpi-val gold">$9.4M</div>
+              <div class="kpi-sub">All categories</div>
+              <div class="kpi-icon">
+                <i class="ti ti-building-warehouse"></i>
+              </div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-label">Avg Turnover</div>
+              <div class="kpi-val orange">7.1x</div>
+              <div class="kpi-sub">Annual rate</div>
+              <div class="kpi-icon"><i class="ti ti-refresh"></i></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Stock vs Reorder Level</div>
+                  <div class="card-subtitle">
+                    Critical &amp; Low-Stock Items — Top 18
+                  </div>
+                </div>
+                <div
+                  class="card-tag"
+                  style="background: #fdecea; color: #c0392b"
+                >
+                  ⚠ 18 Alerts
+                </div>
+              </div>
+              <div class="chart-wrap" style="height: 230px">
+                <canvas id="c-inv-bar"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Inventory by Category</div>
+              </div>
+              <div class="chart-wrap" style="height: 230px">
+                <canvas id="c-inv-cat"></canvas>
+              </div>
+            </div>
+          </div>
+          <!-- ── INVENTORY FILTER BAR ── -->
+          <div
+            class="filters-bar"
+            style="
+              margin-bottom: 14px;
+              border-radius: 10px;
+              border: 1px solid var(--border);
+            "
+          >
+            <span class="filter-label"
+              ><i class="ti ti-filter"></i> Inventory Filters:</span
+            >
+            <input
+              type="text"
+              id="invSearch"
+              placeholder="Search SKU / item name…"
+              oninput="renderInvTable()"
+              style="
+                padding: 5px 10px;
+                border: 1px solid #dde3ec;
+                border-radius: 6px;
+                font-family: &quot;Barlow&quot;, sans-serif;
+                font-size: 12px;
+                color: var(--text1);
+                width: 180px;
+                outline: none;
+              "
+            />
+            <select
+              class="filter-select"
+              id="invCat"
+              onchange="renderInvTable()"
+            >
+              <option value="all">All Categories</option>
+              <option value="Woven">Woven Fabrics</option>
+              <option value="Synthetic">Synthetic</option>
+              <option value="Knit">Knit</option>
+              <option value="Denim">Denim</option>
+              <option value="Natural">Natural Fiber</option>
+              <option value="Specialty">Specialty</option>
+              <option value="Lace">Lace &amp; Embroidery</option>
+              <option value="Technical">Technical Fabric</option>
+            </select>
+            <select
+              class="filter-select"
+              id="invStatus"
+              onchange="renderInvTable()"
+            >
+              <option value="all">All Statuses</option>
+              <option value="Critical">Critical 🔴</option>
+              <option value="Low">Low 🟡</option>
+              <option value="OK">OK 🟢</option>
+              <option value="Overstock">Overstock ⬆</option>
+            </select>
+            <select
+              class="filter-select"
+              id="invSort"
+              onchange="renderInvTable()"
+            >
+              <option value="status">Sort: Status Priority</option>
+              <option value="stock_asc">Sort: Stock ↑</option>
+              <option value="stock_desc">Sort: Stock ↓</option>
+              <option value="name">Sort: Name A–Z</option>
+              <option value="gap_desc">Sort: Shortfall ↓</option>
+            </select>
+            <button class="filter-reset" onclick="resetInvFilters()">
+              Reset
+            </button>
+            <span
+              id="invCount"
+              style="
+                font-size: 11px;
+                color: #0f6e56;
+                font-weight: 600;
+                margin-left: 4px;
+              "
+            ></span>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Inventory Stock Monitor — All SKUs</div>
+                <div
+                  class="card-subtitle"
+                  id="inv-page-info"
+                  style="margin-top: 3px"
+                ></div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px">
+                <div
+                  class="card-tag"
+                  style="background: #fdecea; color: #c0392b"
+                >
+                  🔴 37 Alerts
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <span
+                    style="
+                      font-size: 11px;
+                      color: var(--text3);
+                      font-weight: 600;
+                    "
+                    >Rows:</span
+                  >
+                  <select
+                    id="invPerPage"
+                    onchange="
+                      invCurrentPage = 1;
+                      renderInvTable();
+                    "
+                    class="filter-select"
+                    style="padding: 3px 8px; font-size: 11px"
+                  >
+                    <option value="10">10</option>
+                    <option value="15" selected>15</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="9999">All</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <!-- Scrollable table with sticky header -->
+            <div
+              id="inv-table-wrap"
+              style="
+                overflow-x: auto;
+                overflow-y: auto;
+                max-height: 420px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+              "
+            >
+              <table
+                class="carrier-table"
+                id="inv-main-table"
+                style="min-width: 900px"
+              >
+                <thead
+                  style="
+                    position: sticky;
+                    top: 0;
+                    z-index: 10;
+                    background: #f8f9fb;
+                  "
+                >
+                  <tr>
+                    <th
+                      style="
+                        white-space: nowrap;
+                        cursor: pointer;
+                        padding-top: 18px;
+                      "
+                      onclick="invSort2('idx')"
+                    >
+                      # <span id="srt-idx" style="color: #c8a84b"></span>
+                    </th>
+                    <th
+                      style="
+                        white-space: nowrap;
+                        min-width: 160px;
+                        cursor: pointer;
+                      "
+                      onclick="invSort2('name')"
+                    >
+                      Item / SKU
+                      <span id="srt-name" style="color: #c8a84b"></span>
+                    </th>
+                    <th
+                      style="white-space: nowrap; cursor: pointer"
+                      onclick="invSort2('cat')"
+                    >
+                      Category <span id="srt-cat" style="color: #c8a84b"></span>
+                    </th>
+                    <th
+                      style="white-space: nowrap; cursor: pointer"
+                      onclick="invSort2('stock_asc')"
+                    >
+                      Stock (m)
+                      <span id="srt-stock_asc" style="color: #c8a84b"></span>
+                    </th>
+                    <th style="white-space: nowrap">Reorder Lvl</th>
+                    <th style="white-space: nowrap">Max Cap.</th>
+                    <th
+                      style="white-space: nowrap; cursor: pointer"
+                      onclick="invSort2('gap_desc')"
+                    >
+                      Shortfall
+                      <span id="srt-gap_desc" style="color: #c8a84b"></span>
+                    </th>
+                    <th style="white-space: nowrap; min-width: 110px">
+                      Stock Bar
+                    </th>
+                    <th style="white-space: nowrap">Unit Cost</th>
+                    <th style="white-space: nowrap">Stock Value</th>
+                    <th style="white-space: nowrap; min-width: 130px">
+                      Supplier
+                    </th>
+                    <th style="white-space: nowrap">Lead Time</th>
+                    <th
+                      style="white-space: nowrap; cursor: pointer"
+                      onclick="invSort2('status')"
+                    >
+                      Status
+                      <span id="srt-status" style="color: #c8a84b"></span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="inv-tbody"></tbody>
+              </table>
+            </div>
+            <!-- Pagination bar -->
+            <div
+              id="inv-pagination"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+              "
+            >
+              <span
+                id="inv-page-range"
+                style="font-size: 11px; color: var(--text3)"
+              ></span>
+              <div
+                style="display: flex; gap: 4px; align-items: center"
+                id="inv-page-btns"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- end .db-body -->
+
+      <div
+        class="footer-bar"
+        style="display: flex; justify-content: center; padding: 12px 0"
+      >
+        <span style="font-size: 12px"
+          ><strong>Trischel Fabric (Pvt) Ltd</strong> · MAS Fabric Park ·
+          Commercial &amp; Logistics Division</span
+        >
+      </div>
+    </div>
+    <!-- end #db-root -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script>
+      // ── PAGE NAVIGATION ──
+      function showPage(id, el) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-tab")
+          .forEach((t) => t.classList.remove("active"));
+        document.getElementById("page-" + id).classList.add("active");
+        el.classList.add("active");
+      }
+
+      // ── NOTIFICATION PANEL ──
+      function toggleNotif() {
+        document.getElementById("notifPanel").classList.toggle("open");
+      }
+      function clearNotifs() {
+        document
+          .querySelectorAll(".notif-item")
+          .forEach((i) => (i.style.opacity = "0.4"));
+        document.getElementById("notifCount").style.display = "none";
+      }
+      document.addEventListener("click", function (e) {
+        var panel = document.getElementById("notifPanel");
+        if (!panel.contains(e.target) && !e.target.closest(".notif-bell")) {
+          panel.classList.remove("open");
+        }
+      });
+
+      // ══════════════════════════════════════════
+      //  DATA LAYER — all shipment records
+      //  Each record: { period, mode, carrier, dest,
+      //    onTime (bool), delayDays, cost, weight,
+      //    reason (if delayed), month (1–6) }
+      // ══════════════════════════════════════════
+      const RAW = (function () {
+        // Seed deterministic pseudo-random
+        var s = 42;
+        function rnd() {
+          s = (s * 1664525 + 1013904223) & 0xffffffff;
+          return (s >>> 0) / 4294967296;
+        }
+        function pick(arr) {
+          return arr[Math.floor(rnd() * arr.length)];
+        }
+
+        const carriers = [
+          {
+            id: "maersk",
+            name: "Maersk Line",
+            mode: "sea",
+            onTimeBase: 0.91,
+            avgDelay: 1.8,
+            costBase: 2.1,
+          },
+          {
+            id: "emirates",
+            name: "Emirates SkyCargo",
+            mode: "air",
+            onTimeBase: 0.88,
+            avgDelay: 2.1,
+            costBase: 5.2,
+          },
+          {
+            id: "msc",
+            name: "MSC Logistics",
+            mode: "sea",
+            onTimeBase: 0.79,
+            avgDelay: 3.9,
+            costBase: 2.4,
+          },
+          {
+            id: "evergreen",
+            name: "Evergreen Marine",
+            mode: "sea",
+            onTimeBase: 0.74,
+            avgDelay: 5.2,
+            costBase: 2.2,
+          },
+          {
+            id: "srilankan",
+            name: "SriLankan Cargo",
+            mode: "air",
+            onTimeBase: 0.63,
+            avgDelay: 7.1,
+            costBase: 4.8,
+          },
+          {
+            id: "cma",
+            name: "CMA CGM",
+            mode: "sea",
+            onTimeBase: 0.83,
+            avgDelay: 2.8,
+            costBase: 2.3,
+          },
+          {
+            id: "qatar",
+            name: "Qatar Airways Cargo",
+            mode: "air",
+            onTimeBase: 0.86,
+            avgDelay: 2.4,
+            costBase: 5.6,
+          },
+          {
+            id: "hapag",
+            name: "Hapag-Lloyd",
+            mode: "sea",
+            onTimeBase: 0.87,
+            avgDelay: 2.2,
+            costBase: 2.5,
+          },
+          {
+            id: "fedex",
+            name: "FedEx International",
+            mode: "air",
+            onTimeBase: 0.92,
+            avgDelay: 1.5,
+            costBase: 6.8,
+          },
+          {
+            id: "yang",
+            name: "Yang Ming",
+            mode: "sea",
+            onTimeBase: 0.76,
+            avgDelay: 4.4,
+            costBase: 2.0,
+          },
+        ];
+        const dests = [
+          { id: "cmb", name: "Colombo", delayMult: 1.4 },
+          { id: "dxb", name: "Dubai", delayMult: 1.1 },
+          { id: "sin", name: "Singapore", delayMult: 1.0 },
+          { id: "rtm", name: "Rotterdam", delayMult: 0.9 },
+          { id: "ham", name: "Hamburg", delayMult: 0.7 },
+          { id: "hkg", name: "Hong Kong", delayMult: 1.05 },
+          { id: "bom", name: "Mumbai", delayMult: 1.2 },
+          { id: "khi", name: "Karachi", delayMult: 1.3 },
+          { id: "lon", name: "London", delayMult: 0.85 },
+          { id: "nyc", name: "New York", delayMult: 0.95 },
+          { id: "sha", name: "Shanghai", delayMult: 1.15 },
+          { id: "jnb", name: "Johannesburg", delayMult: 1.25 },
+        ];
+        const reasons = [
+          "Port Congestion",
+          "Customs Clearance",
+          "Weather Disruption",
+          "Documentation",
+          "Vehicle Breakdown",
+          "Supplier Delay",
+          "Quality Hold",
+          "Vessel Overbooking",
+        ];
+        // Carrier → weight distribution (air = lighter, sea = heavier)
+        const weightRange = { air: [50, 350], sea: [100, 800] };
+
+        var records = [];
+        // Generate ~3200 records — large enterprise dataset
+        const monthCounts = { 1: 468, 2: 512, 3: 538, 4: 574, 5: 591, 6: 548 };
+        Object.entries(monthCounts).forEach(([mo, count]) => {
+          const m = parseInt(mo);
+          const period = m <= 3 ? "q1" : "q2";
+          for (var i = 0; i < count; i++) {
+            var carrier = pick(carriers);
+            var dest = pick(dests);
+            var isOnTime =
+              rnd() < carrier.onTimeBase * ((1 / dest.delayMult) * 1.1);
+            isOnTime = isOnTime || rnd() > 0.6; // soften
+            var wRange = weightRange[carrier.mode];
+            var weight = Math.round(
+              wRange[0] + rnd() * (wRange[1] - wRange[0]),
+            );
+            var baseCostPerKg =
+              carrier.costBase + rnd() * (carrier.mode === "air" ? 2.8 : 1.8);
+            var cost = Math.round(weight * baseCostPerKg);
+            var delayDays = isOnTime
+              ? 0
+              : Math.max(
+                  1,
+                  Math.round(
+                    carrier.avgDelay * dest.delayMult * (0.5 + rnd() * 1.5),
+                  ),
+                );
+            records.push({
+              period,
+              month: m,
+              mode: carrier.mode,
+              carrier: carrier.id,
+              dest: dest.id,
+              onTime: isOnTime,
+              delayDays,
+              cost,
+              weight,
+              reason: isOnTime ? null : pick(reasons),
+            });
+          }
+        });
+        return records;
+      })();
+
+      // ── FILTER STATE ──
+      var activeFilters = {
+        period: "q2",
+        mode: "all",
+        carrier: "all",
+        dest: "all",
+      };
+
+      function getFilteredData() {
+        return RAW.filter((r) => {
+          if (
+            activeFilters.period !== "h1" &&
+            r.period !== activeFilters.period
+          )
+            return false;
+          if (activeFilters.mode !== "all" && r.mode !== activeFilters.mode)
+            return false;
+          if (
+            activeFilters.carrier !== "all" &&
+            r.carrier !== activeFilters.carrier
+          )
+            return false;
+          if (activeFilters.dest !== "all" && r.dest !== activeFilters.dest)
+            return false;
+          return true;
+        });
+      }
+
+      // ── SPARKLINES ──
+      function buildSparkline(id, vals, color) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var max = Math.max(...vals);
+        el.innerHTML = "";
+        vals.forEach(function (v) {
+          var bar = document.createElement("div");
+          bar.className = "spark-bar";
+          bar.style.cssText =
+            "height:" +
+            Math.round((v / max) * 100) +
+            "%;background:" +
+            color +
+            "44;border-radius:2px 2px 0 0;flex:1;";
+          el.appendChild(bar);
+        });
+      }
+
+      // ── CHART SETUP ──
+      const brand = "#1a3a5c",
+        brand2 = "#0f6e56",
+        gold = "#c8a84b",
+        danger = "#c0392b",
+        warn = "#e67e22";
+      const gridColor = "rgba(0,0,0,0.06)";
+      const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+
+      const baseOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            ticks: { font: { size: 11 }, color: "#8a95a3" },
+          },
+          y: {
+            grid: { color: gridColor },
+            ticks: { font: { size: 11 }, color: "#8a95a3" },
+          },
+        },
+      };
+
+      // ── BUILD / REFRESH ALL CHARTS ──
+      var cMonthly,
+        cStatus,
+        cDelayTrend,
+        cDelayReason,
+        cModeDelay,
+        cCostTrend,
+        cScatter,
+        cCostCat,
+        cCarrierBar,
+        cCarrierDelay,
+        cInvBar,
+        cInvCat;
+
+      function buildCharts(data) {
+        const months6 = [1, 2, 3, 4, 5, 6];
+        // Figure out which months are in the filtered set
+        const presentMonths = [...new Set(data.map((r) => r.month))].sort(
+          (a, b) => a - b,
+        );
+        const monthNames = presentMonths.map((m) => monthLabels[m - 1]);
+
+        // Shipment counts per month
+        const shipByMonth = presentMonths.map(
+          (m) => data.filter((r) => r.month === m).length,
+        );
+        // On-time % per month
+        const onTimeByMonth = presentMonths.map((m) => {
+          const sub = data.filter((r) => r.month === m);
+          return sub.length
+            ? Math.round(
+                (sub.filter((r) => r.onTime).length / sub.length) * 100,
+              )
+            : 0;
+        });
+        // Delay trend per month (count of delayed)
+        const delayByMonth = presentMonths.map(
+          (m) => data.filter((r) => r.month === m && !r.onTime).length,
+        );
+
+        // Overall KPIs
+        const total = data.length;
+        const onTimeCnt = data.filter((r) => r.onTime).length;
+        const delayedCnt = total - onTimeCnt;
+        const onTimePct = total ? ((onTimeCnt / total) * 100).toFixed(1) : 0;
+        const delayedPct = total ? ((delayedCnt / total) * 100).toFixed(1) : 0;
+        const avgDelay = delayedCnt
+          ? (
+              data
+                .filter((r) => !r.onTime)
+                .reduce((s, r) => s + r.delayDays, 0) / delayedCnt
+            ).toFixed(1)
+          : 0;
+        const totalCost = data.reduce((s, r) => s + r.cost, 0);
+        const totalCostM = (totalCost / 1000000).toFixed(2);
+        const totalWeight = data.reduce((s, r) => s + r.weight, 0);
+        const costPerKg = totalWeight
+          ? (totalCost / totalWeight).toFixed(2)
+          : 0;
+
+        // Delay reasons
+        const reasonMap = {};
+        data
+          .filter((r) => !r.onTime && r.reason)
+          .forEach((r) => {
+            reasonMap[r.reason] = (reasonMap[r.reason] || 0) + r.delayDays;
+          });
+        const reasonLabels = Object.keys(reasonMap).sort(
+          (a, b) => reasonMap[b] - reasonMap[a],
+        );
+        const reasonVals = reasonLabels.map((k) => reasonMap[k]);
+        const reasonColors = [danger, warn, brand, brand2, "#6c5ce7"];
+
+        // Mode breakdown
+        const airCnt = data.filter((r) => r.mode === "air").length;
+        const seaCnt = data.filter((r) => r.mode === "sea").length;
+        const airDelays = data.filter(
+          (r) => r.mode === "air" && !r.onTime,
+        ).length;
+        const seaDelays = data.filter(
+          (r) => r.mode === "sea" && !r.onTime,
+        ).length;
+
+        // Carrier on-time
+        const carrierIds = [
+          "maersk",
+          "emirates",
+          "msc",
+          "evergreen",
+          "srilankan",
+          "cma",
+          "qatar",
+          "hapag",
+          "fedex",
+          "yang",
+        ];
+        const carrierOnTime = carrierIds.map((id) => {
+          const sub = data.filter((r) => r.carrier === id);
+          return sub.length
+            ? Math.round(
+                (sub.filter((r) => r.onTime).length / sub.length) * 100,
+              )
+            : 0;
+        });
+        const carrierAvgDelay = carrierIds.map((id) => {
+          const sub = data.filter((r) => r.carrier === id && !r.onTime);
+          return sub.length
+            ? +(sub.reduce((s, r) => s + r.delayDays, 0) / sub.length).toFixed(
+                1,
+              )
+            : 0;
+        });
+        const carrierNames = [
+          "Maersk",
+          "Emirates",
+          "MSC",
+          "Evergreen",
+          "SriLankan",
+          "CMA CGM",
+          "Qatar Cargo",
+          "Hapag-Lloyd",
+          "FedEx",
+          "Yang Ming",
+        ];
+        const carrierColors = carrierOnTime.map((v) =>
+          v >= 85 ? brand2 : v >= 75 ? gold : v >= 65 ? warn : danger,
+        );
+
+        // Cost trend
+        const costByMonth = presentMonths.map((m) =>
+          Math.round(
+            data.filter((r) => r.month === m).reduce((s, r) => s + r.cost, 0) /
+              1000,
+          ),
+        );
+        const budgetLine = presentMonths.map(
+          (m) => [920, 940, 950, 980, 960, 870][m - 1],
+        );
+
+        // Update KPI cards
+        updateKPIs({
+          total,
+          onTimePct,
+          delayedPct,
+          onTimeCnt,
+          delayedCnt,
+          avgDelay,
+          totalCostM,
+          costPerKg,
+          airCnt,
+          seaCnt,
+        });
+
+        // Rebuild sparklines
+        buildSparkline(
+          "sk-shipments",
+          shipByMonth.length ? shipByMonth : [188, 204, 218, 227, 234, 213],
+          brand,
+        );
+        buildSparkline(
+          "sk-ontime",
+          onTimeByMonth.length ? onTimeByMonth : [76, 78, 80, 82, 84, 82],
+          brand2,
+        );
+        buildSparkline(
+          "sk-delay",
+          delayByMonth.length ? delayByMonth : [52, 46, 41, 37, 32, 28],
+          danger,
+        );
+        buildSparkline(
+          "sk-cost",
+          costByMonth.length ? costByMonth : [328, 344, 368, 372, 384, 344],
+          gold,
+        );
+        buildSparkline("sk-cpkg", [4.72, 4.61, 4.45, 4.32, 4.19, 4.18], warn);
+
+        // ── CHART: Monthly Shipments + On-Time Line ──
+        if (cMonthly) cMonthly.destroy();
+        cMonthly = new Chart(document.getElementById("c-monthly"), {
+          type: "bar",
+          data: {
+            labels: monthNames,
+            datasets: [
+              {
+                label: "Shipments",
+                data: shipByMonth,
+                backgroundColor: brand + "cc",
+                yAxisID: "y",
+                borderRadius: 4,
+              },
+              {
+                label: "On-Time %",
+                data: onTimeByMonth,
+                type: "line",
+                borderColor: gold,
+                backgroundColor: "transparent",
+                pointBackgroundColor: gold,
+                pointRadius: 5,
+                yAxisID: "y1",
+                tension: 0.3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: "top",
+                labels: { font: { size: 11 }, color: "#4a5568", boxWidth: 10 },
+              },
+              tooltip: { mode: "index", intersect: false },
+            },
+            scales: {
+              x: {
+                grid: { color: gridColor },
+                ticks: { font: { size: 11 }, color: "#8a95a3" },
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: { font: { size: 11 }, color: "#8a95a3" },
+                position: "left",
+              },
+              y1: {
+                position: "right",
+                grid: { display: false },
+                ticks: {
+                  font: { size: 11 },
+                  color: gold,
+                  callback: (v) => v + "%",
+                },
+                min: 50,
+                max: 100,
+              },
+            },
+          },
+        });
+
+        // ── CHART: On-Time vs Delayed PIE ──
+        if (cStatus) cStatus.destroy();
+        cStatus = new Chart(document.getElementById("c-status"), {
+          type: "doughnut",
+          data: {
+            labels: ["On Time", "Delayed"],
+            datasets: [
+              {
+                data: [parseFloat(onTimePct), parseFloat(delayedPct)],
+                backgroundColor: [brand2, danger],
+                borderWidth: 4,
+                borderColor: "#fff",
+              },
+            ],
+          },
+          options: {
+            responsive: false,
+            cutout: "72%",
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: { label: (ctx) => ctx.label + ": " + ctx.raw + "%" },
+              },
+            },
+          },
+        });
+        // Update legend numbers
+        var legendEl = document.getElementById("legend-ontime");
+        if (legendEl) {
+          document.getElementById("legend-ontime-cnt").textContent =
+            onTimeCnt.toLocaleString();
+          document.getElementById("legend-ontime-pct").textContent =
+            onTimePct + "% 🟢";
+          document.getElementById("legend-delayed-cnt").textContent =
+            delayedCnt.toLocaleString();
+          document.getElementById("legend-delayed-pct").textContent =
+            delayedPct + "% 🔴";
+          document.getElementById("legend-air-cnt").textContent =
+            airCnt.toLocaleString();
+          document.getElementById("legend-air-pct").textContent = total
+            ? Math.round((airCnt / total) * 100) + "%"
+            : "—";
+          document.getElementById("legend-sea-cnt").textContent =
+            seaCnt.toLocaleString();
+          document.getElementById("legend-sea-pct").textContent = total
+            ? Math.round((seaCnt / total) * 100) + "%"
+            : "—";
+        }
+
+        // ── CHART: Delay Trend Line ──
+        if (cDelayTrend) cDelayTrend.destroy();
+        cDelayTrend = new Chart(document.getElementById("c-delay-trend"), {
+          type: "line",
+          data: {
+            labels: monthNames,
+            datasets: [
+              {
+                label: "Delayed Shipments",
+                data: delayByMonth,
+                borderColor: danger,
+                backgroundColor: danger + "18",
+                fill: true,
+                tension: 0.3,
+                pointBackgroundColor: danger,
+                pointRadius: 5,
+              },
+            ],
+          },
+          options: { ...baseOpts, plugins: { legend: { display: false } } },
+        });
+
+        // ── CHART: Delay Reasons Bar ──
+        if (cDelayReason) cDelayReason.destroy();
+        cDelayReason = new Chart(document.getElementById("c-delay-reason"), {
+          type: "bar",
+          data: {
+            labels: reasonLabels.length
+              ? reasonLabels
+              : ["Port Congestion", "Customs", "Weather", "Docs", "Breakdown"],
+            datasets: [
+              {
+                data: reasonVals.length ? reasonVals : [273, 229, 152, 115, 76],
+                backgroundColor: reasonColors.slice(
+                  0,
+                  reasonLabels.length || 5,
+                ),
+                borderRadius: 5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: { label: (ctx) => ctx.raw + " delay-days" },
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  font: { size: 10 },
+                  color: "#8a95a3",
+                  maxRotation: 30,
+                },
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: { font: { size: 11 }, color: "#8a95a3" },
+              },
+            },
+          },
+        });
+
+        // ── CHART: Mode Delay Donut ──
+        if (cModeDelay) cModeDelay.destroy();
+        cModeDelay = new Chart(document.getElementById("c-mode-delay"), {
+          type: "doughnut",
+          data: {
+            labels: ["Sea Freight", "Air Freight"],
+            datasets: [
+              {
+                data: [seaDelays || 71, airDelays || 29],
+                backgroundColor: [danger, brand2],
+                borderWidth: 4,
+                borderColor: "#fff",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "60%",
+            plugins: {
+              legend: {
+                display: true,
+                position: "bottom",
+                labels: { font: { size: 11 }, color: "#4a5568", boxWidth: 10 },
+              },
+            },
+          },
+        });
+
+        // ── CHART: Cost Trend ──
+        if (cCostTrend) cCostTrend.destroy();
+        cCostTrend = new Chart(document.getElementById("c-cost-trend"), {
+          type: "bar",
+          data: {
+            labels: monthNames,
+            datasets: [
+              {
+                label: "Actual",
+                data: costByMonth,
+                backgroundColor: brand2 + "cc",
+                borderRadius: 4,
+              },
+              {
+                label: "Budget",
+                data: budgetLine,
+                type: "line",
+                borderColor: gold,
+                backgroundColor: "transparent",
+                borderDash: [5, 3],
+                pointRadius: 0,
+                tension: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: "top",
+                labels: { font: { size: 11 }, boxWidth: 10 },
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 }, color: "#8a95a3" },
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: {
+                  font: { size: 11 },
+                  color: "#8a95a3",
+                  callback: (v) => "$" + v + "K",
+                },
+              },
+            },
+          },
+        });
+
+        // ── CHART: Scatter ──
+        if (cScatter) cScatter.destroy();
+        const scatterData = data
+          .slice(0, 80)
+          .map((r) => ({ x: r.weight, y: r.cost }));
+        cScatter = new Chart(document.getElementById("c-scatter"), {
+          type: "scatter",
+          data: {
+            datasets: [
+              {
+                label: "Shipments",
+                data: scatterData,
+                backgroundColor: brand + "88",
+                pointRadius: 5,
+                pointHoverRadius: 7,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                grid: { color: gridColor },
+                ticks: { font: { size: 11 }, color: "#8a95a3" },
+                title: {
+                  display: true,
+                  text: "Weight (kg)",
+                  font: { size: 11 },
+                  color: "#8a95a3",
+                },
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: {
+                  font: { size: 11 },
+                  color: "#8a95a3",
+                  callback: (v) => "$" + v,
+                },
+                title: {
+                  display: true,
+                  text: "Cost (USD)",
+                  font: { size: 11 },
+                  color: "#8a95a3",
+                },
+                min: 200,
+                max: 2300,
+              },
+            },
+          },
+        });
+
+        // ── CHART: Cost Category Donut ──
+        if (cCostCat) cCostCat.destroy();
+        cCostCat = new Chart(document.getElementById("c-cost-cat"), {
+          type: "doughnut",
+          data: {
+            labels: ["Freight", "Handling", "Customs", "Storage", "Other"],
+            datasets: [
+              {
+                data: [68, 12, 9, 7, 4],
+                backgroundColor: [brand, brand2, gold, warn, danger],
+                borderWidth: 3,
+                borderColor: "#fff",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "60%",
+            plugins: {
+              legend: {
+                display: true,
+                position: "bottom",
+                labels: { font: { size: 10 }, color: "#4a5568", boxWidth: 8 },
+              },
+            },
+          },
+        });
+
+        // ── CHART: Carrier On-Time Bar ──
+        if (cCarrierBar) cCarrierBar.destroy();
+        cCarrierBar = new Chart(document.getElementById("c-carrier-bar"), {
+          type: "bar",
+          data: {
+            labels: carrierNames,
+            datasets: [
+              {
+                data: carrierOnTime,
+                backgroundColor: carrierColors,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (ctx) => ctx.raw + "% on time" } },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 }, color: "#8a95a3" },
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: {
+                  font: { size: 11 },
+                  color: "#8a95a3",
+                  callback: (v) => v + "%",
+                },
+                min: 0,
+                max: 100,
+              },
+            },
+          },
+        });
+
+        // ── CHART: Carrier Avg Delay Bar ──
+        if (cCarrierDelay) cCarrierDelay.destroy();
+        cCarrierDelay = new Chart(document.getElementById("c-carrier-delay"), {
+          type: "bar",
+          data: {
+            labels: carrierNames,
+            datasets: [
+              {
+                data: carrierAvgDelay,
+                backgroundColor: carrierColors,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: { label: (ctx) => ctx.raw + " days avg delay" },
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 }, color: "#8a95a3" },
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: {
+                  font: { size: 11 },
+                  color: "#8a95a3",
+                  callback: (v) => v + "d",
+                },
+              },
+            },
+          },
+        });
+
+        // Inventory charts — static (not affected by shipment filters)
+        if (!cInvBar) {
+          // Top 18 critical/low items from INV_DATA
+          const top18 = INV_DATA.filter(
+            (i) => i.status === "Critical" || i.status === "Low",
+          ).slice(0, 18);
+          const invBarColors = top18.map((i) =>
+            i.status === "Critical" ? danger + "cc" : warn + "cc",
+          );
+          cInvBar = new Chart(document.getElementById("c-inv-bar"), {
+            type: "bar",
+            data: {
+              labels: top18.map((i) =>
+                i.name.length > 14 ? i.name.slice(0, 14) + "…" : i.name,
+              ),
+              datasets: [
+                {
+                  label: "Stock Level",
+                  data: top18.map((i) => i.stock),
+                  backgroundColor: invBarColors,
+                  borderRadius: 3,
+                },
+                {
+                  label: "Reorder Level",
+                  data: top18.map((i) => i.reorder),
+                  type: "line",
+                  borderColor: danger,
+                  borderDash: [4, 3],
+                  backgroundColor: "transparent",
+                  pointRadius: 3,
+                  pointBackgroundColor: danger,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  display: true,
+                  position: "top",
+                  labels: {
+                    font: { size: 11 },
+                    color: "#4a5568",
+                    boxWidth: 10,
+                  },
+                },
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    font: { size: 9 },
+                    color: "#8a95a3",
+                    maxRotation: 35,
+                  },
+                },
+                y: {
+                  grid: { color: gridColor },
+                  ticks: { font: { size: 11 }, color: "#8a95a3" },
+                },
+              },
+            },
+          });
+        }
+        if (!cInvCat) {
+          cInvCat = new Chart(document.getElementById("c-inv-cat"), {
+            type: "doughnut",
+            data: {
+              labels: [
+                "Woven",
+                "Synthetic",
+                "Knit",
+                "Denim",
+                "Natural",
+                "Specialty",
+                "Lace",
+                "Technical",
+              ],
+              datasets: [
+                {
+                  data: [31, 21, 16, 10, 8, 5, 5, 4],
+                  backgroundColor: [
+                    brand,
+                    brand2,
+                    gold,
+                    warn,
+                    danger,
+                    "#6c5ce7",
+                    "#00b894",
+                    "#fd79a8",
+                  ],
+                  borderWidth: 3,
+                  borderColor: "#fff",
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: "55%",
+              plugins: {
+                legend: {
+                  display: true,
+                  position: "bottom",
+                  labels: { font: { size: 10 }, color: "#4a5568", boxWidth: 8 },
+                },
+              },
+            },
+          });
+        }
+      }
+
+      // ── UPDATE KPI CARDS ──
+      function updateKPIs({
+        total,
+        onTimePct,
+        delayedPct,
+        onTimeCnt,
+        delayedCnt,
+        avgDelay,
+        totalCostM,
+        costPerKg,
+        airCnt,
+        seaCnt,
+      }) {
+        function set(id, val) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = val;
+        }
+        set("kpi-total-shipments", total.toLocaleString());
+        set("kpi-ontime-pct", onTimePct + "%");
+        set("kpi-delayed-pct", delayedPct + "%");
+        set("kpi-avg-delay", avgDelay + "d");
+        set("kpi-total-cost", "$" + totalCostM + "M");
+        set("kpi-cost-per-kg", "$" + costPerKg);
+        // Delay page KPIs
+        set("kpi-d-delayed", delayedCnt.toLocaleString());
+        set("kpi-d-avg-delay", avgDelay);
+        // Cost page KPIs
+        set("kpi-c-total", "$" + totalCostM + "M");
+        set("kpi-c-cpkg", "$" + costPerKg);
+      }
+
+      // ── APPLY FILTERS ──
+      function applyFilters() {
+        activeFilters.period = document.getElementById("fPeriod").value;
+        activeFilters.mode = document.getElementById("fMode").value;
+        activeFilters.carrier = document.getElementById("fCarrier").value;
+        activeFilters.dest = document.getElementById("fDest").value;
+        var isFiltered =
+          activeFilters.period !== "q2" ||
+          activeFilters.mode !== "all" ||
+          activeFilters.carrier !== "all" ||
+          activeFilters.dest !== "all";
+        document.getElementById("filterNote").style.display = isFiltered
+          ? "inline"
+          : "none";
+        buildCharts(getFilteredData());
+      }
+
+      function resetFilters() {
+        document.getElementById("fPeriod").value = "q2";
+        document.getElementById("fMode").value = "all";
+        document.getElementById("fCarrier").value = "all";
+        document.getElementById("fDest").value = "all";
+        document.getElementById("filterNote").style.display = "none";
+        activeFilters = {
+          period: "q2",
+          mode: "all",
+          carrier: "all",
+          dest: "all",
+        };
+        buildCharts(getFilteredData());
+      }
+
+      // ══════════════════════════════════════════
+      //  INVENTORY DATA — 50 SKUs, large enterprise dataset
+      // ══════════════════════════════════════════
+      const INV_DATA = [
+        // Woven Fabrics
+        {
+          name: 'Cotton Poplin 45"',
+          sku: "WV-001",
+          cat: "Woven",
+          stock: 820,
+          reorder: 1200,
+          maxCap: 3000,
+          unitCost: 3.2,
+          supplier: "Sunfab Lanka",
+          leadDays: 14,
+          status: "Critical",
+        },
+        {
+          name: 'Cotton Poplin 60"',
+          sku: "WV-002",
+          cat: "Woven",
+          stock: 1540,
+          reorder: 1500,
+          maxCap: 4000,
+          unitCost: 3.5,
+          supplier: "Sunfab Lanka",
+          leadDays: 14,
+          status: "OK",
+        },
+        {
+          name: 'Cambric White 44"',
+          sku: "WV-003",
+          cat: "Woven",
+          stock: 310,
+          reorder: 800,
+          maxCap: 2500,
+          unitCost: 2.8,
+          supplier: "Hayleys Fabric",
+          leadDays: 18,
+          status: "Critical",
+        },
+        {
+          name: 'Oxford Stripe 60"',
+          sku: "WV-004",
+          cat: "Woven",
+          stock: 2100,
+          reorder: 1200,
+          maxCap: 3500,
+          unitCost: 4.1,
+          supplier: "Brandix Fabrics",
+          leadDays: 10,
+          status: "OK",
+        },
+        {
+          name: 'Canvas Duck 58"',
+          sku: "WV-005",
+          cat: "Woven",
+          stock: 880,
+          reorder: 1000,
+          maxCap: 3000,
+          unitCost: 5.2,
+          supplier: "Textured Jersey",
+          leadDays: 21,
+          status: "Low",
+        },
+        {
+          name: 'Chambray 45"',
+          sku: "WV-006",
+          cat: "Woven",
+          stock: 1650,
+          reorder: 1400,
+          maxCap: 4000,
+          unitCost: 3.8,
+          supplier: "Hayleys Fabric",
+          leadDays: 16,
+          status: "OK",
+        },
+        {
+          name: 'Shirting Twill 58"',
+          sku: "WV-007",
+          cat: "Woven",
+          stock: 420,
+          reorder: 900,
+          maxCap: 2500,
+          unitCost: 4.5,
+          supplier: "MAS Holdings",
+          leadDays: 12,
+          status: "Critical",
+        },
+        {
+          name: 'Ripstop Nylon 60"',
+          sku: "WV-008",
+          cat: "Woven",
+          stock: 3200,
+          reorder: 1500,
+          maxCap: 4000,
+          unitCost: 6.8,
+          supplier: "Brandix Fabrics",
+          leadDays: 22,
+          status: "Overstock",
+        },
+        {
+          name: 'Satin Weave 54"',
+          sku: "WV-009",
+          cat: "Woven",
+          stock: 960,
+          reorder: 1100,
+          maxCap: 3000,
+          unitCost: 5.9,
+          supplier: "Sunfab Lanka",
+          leadDays: 14,
+          status: "Low",
+        },
+        {
+          name: 'Dobby Plain 44"',
+          sku: "WV-010",
+          cat: "Woven",
+          stock: 1800,
+          reorder: 1200,
+          maxCap: 3200,
+          unitCost: 4.2,
+          supplier: "MAS Holdings",
+          leadDays: 15,
+          status: "OK",
+        },
+        // Synthetic
+        {
+          name: 'Polyester Twill 60"',
+          sku: "SY-001",
+          cat: "Synthetic",
+          stock: 540,
+          reorder: 800,
+          maxCap: 2500,
+          unitCost: 2.9,
+          supplier: "Textured Jersey",
+          leadDays: 19,
+          status: "Critical",
+        },
+        {
+          name: 'Nylon Taslan 58"',
+          sku: "SY-002",
+          cat: "Synthetic",
+          stock: 1200,
+          reorder: 1000,
+          maxCap: 3000,
+          unitCost: 4.4,
+          supplier: "Hayleys Fabric",
+          leadDays: 17,
+          status: "OK",
+        },
+        {
+          name: 'Microfiber 60"',
+          sku: "SY-003",
+          cat: "Synthetic",
+          stock: 680,
+          reorder: 900,
+          maxCap: 2800,
+          unitCost: 3.6,
+          supplier: "Brandix Fabrics",
+          leadDays: 20,
+          status: "Low",
+        },
+        {
+          name: 'Polyester Satin 54"',
+          sku: "SY-004",
+          cat: "Synthetic",
+          stock: 2400,
+          reorder: 1500,
+          maxCap: 4000,
+          unitCost: 3.2,
+          supplier: "Sunfab Lanka",
+          leadDays: 14,
+          status: "Overstock",
+        },
+        {
+          name: 'Interlock Poly 60"',
+          sku: "SY-005",
+          cat: "Synthetic",
+          stock: 310,
+          reorder: 700,
+          maxCap: 2200,
+          unitCost: 2.7,
+          supplier: "MAS Holdings",
+          leadDays: 12,
+          status: "Critical",
+        },
+        {
+          name: 'Chiffon Poly 44"',
+          sku: "SY-006",
+          cat: "Synthetic",
+          stock: 820,
+          reorder: 850,
+          maxCap: 2500,
+          unitCost: 3.1,
+          supplier: "Textured Jersey",
+          leadDays: 18,
+          status: "Low",
+        },
+        {
+          name: 'Poly Crepe 54"',
+          sku: "SY-007",
+          cat: "Synthetic",
+          stock: 1450,
+          reorder: 1200,
+          maxCap: 3500,
+          unitCost: 4.8,
+          supplier: "Hayleys Fabric",
+          leadDays: 15,
+          status: "OK",
+        },
+        {
+          name: 'Mesh Spacer 58"',
+          sku: "SY-008",
+          cat: "Synthetic",
+          stock: 490,
+          reorder: 800,
+          maxCap: 2500,
+          unitCost: 5.5,
+          supplier: "Brandix Fabrics",
+          leadDays: 22,
+          status: "Critical",
+        },
+        // Knit
+        {
+          name: 'Spandex Jersey 60"',
+          sku: "KN-001",
+          cat: "Knit",
+          stock: 720,
+          reorder: 900,
+          maxCap: 2800,
+          unitCost: 4.3,
+          supplier: "Brandix Fabrics",
+          leadDays: 16,
+          status: "Low",
+        },
+        {
+          name: 'Fleece 200g 60"',
+          sku: "KN-002",
+          cat: "Knit",
+          stock: 3400,
+          reorder: 1500,
+          maxCap: 4000,
+          unitCost: 5.2,
+          supplier: "MAS Holdings",
+          leadDays: 20,
+          status: "Overstock",
+        },
+        {
+          name: 'Modal Knit 54"',
+          sku: "KN-003",
+          cat: "Knit",
+          stock: 960,
+          reorder: 800,
+          maxCap: 2500,
+          unitCost: 6.1,
+          supplier: "Sunfab Lanka",
+          leadDays: 14,
+          status: "OK",
+        },
+        {
+          name: 'Rib 1x1 60"',
+          sku: "KN-004",
+          cat: "Knit",
+          stock: 1280,
+          reorder: 1100,
+          maxCap: 3200,
+          unitCost: 3.9,
+          supplier: "Textured Jersey",
+          leadDays: 18,
+          status: "OK",
+        },
+        {
+          name: 'French Terry 60"',
+          sku: "KN-005",
+          cat: "Knit",
+          stock: 560,
+          reorder: 900,
+          maxCap: 2800,
+          unitCost: 5.8,
+          supplier: "Hayleys Fabric",
+          leadDays: 15,
+          status: "Critical",
+        },
+        {
+          name: 'Interlock 60"',
+          sku: "KN-006",
+          cat: "Knit",
+          stock: 2200,
+          reorder: 1400,
+          maxCap: 3500,
+          unitCost: 4.1,
+          supplier: "Brandix Fabrics",
+          leadDays: 16,
+          status: "Overstock",
+        },
+        {
+          name: 'Slub Jersey 60"',
+          sku: "KN-007",
+          cat: "Knit",
+          stock: 380,
+          reorder: 700,
+          maxCap: 2200,
+          unitCost: 4.7,
+          supplier: "MAS Holdings",
+          leadDays: 12,
+          status: "Critical",
+        },
+        {
+          name: 'Ponte Roma 58"',
+          sku: "KN-008",
+          cat: "Knit",
+          stock: 1050,
+          reorder: 900,
+          maxCap: 2800,
+          unitCost: 6.3,
+          supplier: "Sunfab Lanka",
+          leadDays: 17,
+          status: "OK",
+        },
+        // Denim
+        {
+          name: 'Stretch Denim 58"',
+          sku: "DN-001",
+          cat: "Denim",
+          stock: 1100,
+          reorder: 1400,
+          maxCap: 3500,
+          unitCost: 7.2,
+          supplier: "Textured Jersey",
+          leadDays: 24,
+          status: "Low",
+        },
+        {
+          name: 'Raw Selvedge 29"',
+          sku: "DN-002",
+          cat: "Denim",
+          stock: 480,
+          reorder: 600,
+          maxCap: 2000,
+          unitCost: 9.8,
+          supplier: "Hayleys Fabric",
+          leadDays: 28,
+          status: "Low",
+        },
+        {
+          name: 'Indigo Twill 58"',
+          sku: "DN-003",
+          cat: "Denim",
+          stock: 1620,
+          reorder: 1500,
+          maxCap: 4000,
+          unitCost: 7.9,
+          supplier: "MAS Holdings",
+          leadDays: 21,
+          status: "OK",
+        },
+        {
+          name: 'Acid Wash Denim 58"',
+          sku: "DN-004",
+          cat: "Denim",
+          stock: 260,
+          reorder: 500,
+          maxCap: 1800,
+          unitCost: 8.5,
+          supplier: "Brandix Fabrics",
+          leadDays: 26,
+          status: "Critical",
+        },
+        {
+          name: 'Bull Denim 60"',
+          sku: "DN-005",
+          cat: "Denim",
+          stock: 920,
+          reorder: 900,
+          maxCap: 2800,
+          unitCost: 8.1,
+          supplier: "Sunfab Lanka",
+          leadDays: 22,
+          status: "OK",
+        },
+        // Natural Fiber
+        {
+          name: 'Linen Blend 54"',
+          sku: "NF-001",
+          cat: "Natural",
+          stock: 390,
+          reorder: 600,
+          maxCap: 2000,
+          unitCost: 8.4,
+          supplier: "Hayleys Fabric",
+          leadDays: 25,
+          status: "Critical",
+        },
+        {
+          name: 'Pure Linen 58"',
+          sku: "NF-002",
+          cat: "Natural",
+          stock: 710,
+          reorder: 800,
+          maxCap: 2500,
+          unitCost: 10.2,
+          supplier: "Sunfab Lanka",
+          leadDays: 28,
+          status: "Low",
+        },
+        {
+          name: 'Cotton-Linen 56"',
+          sku: "NF-003",
+          cat: "Natural",
+          stock: 1250,
+          reorder: 1100,
+          maxCap: 3000,
+          unitCost: 7.6,
+          supplier: "MAS Holdings",
+          leadDays: 20,
+          status: "OK",
+        },
+        {
+          name: 'Organic Cotton 60"',
+          sku: "NF-004",
+          cat: "Natural",
+          stock: 340,
+          reorder: 700,
+          maxCap: 2200,
+          unitCost: 5.9,
+          supplier: "Textured Jersey",
+          leadDays: 22,
+          status: "Critical",
+        },
+        {
+          name: 'Hemp Blend 54"',
+          sku: "NF-005",
+          cat: "Natural",
+          stock: 180,
+          reorder: 400,
+          maxCap: 1500,
+          unitCost: 12.5,
+          supplier: "Brandix Fabrics",
+          leadDays: 30,
+          status: "Critical",
+        },
+        {
+          name: 'Bamboo Jersey 60"',
+          sku: "NF-006",
+          cat: "Natural",
+          stock: 620,
+          reorder: 700,
+          maxCap: 2200,
+          unitCost: 9.3,
+          supplier: "Hayleys Fabric",
+          leadDays: 24,
+          status: "Low",
+        },
+        // Specialty
+        {
+          name: 'Voile 44"',
+          sku: "SP-001",
+          cat: "Specialty",
+          stock: 280,
+          reorder: 500,
+          maxCap: 1800,
+          unitCost: 5.1,
+          supplier: "Sunfab Lanka",
+          leadDays: 18,
+          status: "Critical",
+        },
+        {
+          name: 'Velvet 54"',
+          sku: "SP-002",
+          cat: "Specialty",
+          stock: 1100,
+          reorder: 800,
+          maxCap: 2500,
+          unitCost: 11.4,
+          supplier: "MAS Holdings",
+          leadDays: 21,
+          status: "OK",
+        },
+        {
+          name: 'Burnout Velvet 54"',
+          sku: "SP-003",
+          cat: "Specialty",
+          stock: 340,
+          reorder: 500,
+          maxCap: 1800,
+          unitCost: 14.2,
+          supplier: "Brandix Fabrics",
+          leadDays: 28,
+          status: "Low",
+        },
+        {
+          name: 'Jacquard Brocade 54"',
+          sku: "SP-004",
+          cat: "Specialty",
+          stock: 190,
+          reorder: 400,
+          maxCap: 1500,
+          unitCost: 18.6,
+          supplier: "Textured Jersey",
+          leadDays: 35,
+          status: "Critical",
+        },
+        {
+          name: 'Faux Leather 54"',
+          sku: "SP-005",
+          cat: "Specialty",
+          stock: 870,
+          reorder: 700,
+          maxCap: 2200,
+          unitCost: 12.8,
+          supplier: "Hayleys Fabric",
+          leadDays: 25,
+          status: "OK",
+        },
+        // Lace & Embroidery
+        {
+          name: 'Eyelash Lace 44"',
+          sku: "LC-001",
+          cat: "Lace",
+          stock: 220,
+          reorder: 400,
+          maxCap: 1500,
+          unitCost: 22.5,
+          supplier: "Sunfab Lanka",
+          leadDays: 32,
+          status: "Critical",
+        },
+        {
+          name: 'Guipure Lace 54"',
+          sku: "LC-002",
+          cat: "Lace",
+          stock: 560,
+          reorder: 500,
+          maxCap: 1800,
+          unitCost: 28.8,
+          supplier: "MAS Holdings",
+          leadDays: 35,
+          status: "OK",
+        },
+        {
+          name: 'Embroidered Mesh 54"',
+          sku: "LC-003",
+          cat: "Lace",
+          stock: 290,
+          reorder: 400,
+          maxCap: 1600,
+          unitCost: 24.3,
+          supplier: "Brandix Fabrics",
+          leadDays: 30,
+          status: "Low",
+        },
+        {
+          name: 'Schiffli Border 44"',
+          sku: "LC-004",
+          cat: "Lace",
+          stock: 140,
+          reorder: 300,
+          maxCap: 1200,
+          unitCost: 31.5,
+          supplier: "Hayleys Fabric",
+          leadDays: 38,
+          status: "Critical",
+        },
+        {
+          name: 'Venice Lace 18"',
+          sku: "LC-005",
+          cat: "Lace",
+          stock: 680,
+          reorder: 500,
+          maxCap: 1800,
+          unitCost: 19.9,
+          supplier: "Textured Jersey",
+          leadDays: 28,
+          status: "OK",
+        },
+        // Technical Fabric
+        {
+          name: 'Moisture-Wicking 60"',
+          sku: "TF-001",
+          cat: "Technical",
+          stock: 1420,
+          reorder: 1200,
+          maxCap: 3500,
+          unitCost: 8.9,
+          supplier: "MAS Holdings",
+          leadDays: 18,
+          status: "OK",
+        },
+        {
+          name: 'UV-Protect 60"',
+          sku: "TF-002",
+          cat: "Technical",
+          stock: 380,
+          reorder: 700,
+          maxCap: 2200,
+          unitCost: 11.2,
+          supplier: "Brandix Fabrics",
+          leadDays: 22,
+          status: "Critical",
+        },
+        {
+          name: 'Flame-Retardant 58"',
+          sku: "TF-003",
+          cat: "Technical",
+          stock: 920,
+          reorder: 800,
+          maxCap: 2500,
+          unitCost: 15.6,
+          supplier: "Sunfab Lanka",
+          leadDays: 28,
+          status: "OK",
+        },
+        {
+          name: 'Anti-Microbial 60"',
+          sku: "TF-004",
+          cat: "Technical",
+          stock: 560,
+          reorder: 700,
+          maxCap: 2200,
+          unitCost: 13.4,
+          supplier: "Hayleys Fabric",
+          leadDays: 24,
+          status: "Low",
+        },
+        {
+          name: 'Waterproof Laminate 58"',
+          sku: "TF-005",
+          cat: "Technical",
+          stock: 260,
+          reorder: 500,
+          maxCap: 1800,
+          unitCost: 18.9,
+          supplier: "Textured Jersey",
+          leadDays: 30,
+          status: "Critical",
+        },
+      ];
+
+      // ── INVENTORY TABLE RENDER ──
+      function getStatusPriority(s) {
+        return { Critical: 0, Low: 1, OK: 2, Overstock: 3 }[s] ?? 4;
+      }
+
+      // ── INVENTORY TABLE STATE ──
+      var invCurrentPage = 1;
+      var invActiveSortKey = "status";
+      var invSortDir = 1; // 1 = asc, -1 = desc
+
+      function invSort2(key) {
+        if (invActiveSortKey === key) {
+          invSortDir *= -1;
+        } else {
+          invActiveSortKey = key;
+          invSortDir = key === "gap_desc" || key === "stock_desc" ? -1 : 1;
+        }
+        invCurrentPage = 1;
+        renderInvTable();
+      }
+
+      function renderInvTable() {
+        var search = (
+          document.getElementById("invSearch") || { value: "" }
+        ).value.toLowerCase();
+        var cat = (document.getElementById("invCat") || { value: "all" }).value;
+        var status = (document.getElementById("invStatus") || { value: "all" })
+          .value;
+        var perPage =
+          parseInt(
+            (document.getElementById("invPerPage") || { value: "15" }).value,
+          ) || 15;
+
+        // Legacy sort dropdown (still functional)
+        var dropSort = (
+          document.getElementById("invSort") || { value: "status" }
+        ).value;
+        var sortKey = invActiveSortKey || dropSort;
+
+        // Filter
+        var rows = INV_DATA.filter(function (i) {
+          if (
+            search &&
+            !i.name.toLowerCase().includes(search) &&
+            !i.sku.toLowerCase().includes(search)
+          )
+            return false;
+          if (cat !== "all" && i.cat !== cat) return false;
+          if (status !== "all" && i.status !== status) return false;
+          return true;
+        });
+
+        // Sort
+        rows.sort(function (a, b) {
+          var dir = invSortDir;
+          if (sortKey === "status")
+            return (
+              dir * (getStatusPriority(a.status) - getStatusPriority(b.status))
+            );
+          if (sortKey === "stock_asc") return dir * (a.stock - b.stock);
+          if (sortKey === "stock_desc") return dir * (b.stock - a.stock);
+          if (sortKey === "name" || sortKey === "cat")
+            return (
+              dir *
+              a[sortKey === "cat" ? "cat" : "name"].localeCompare(
+                b[sortKey === "cat" ? "cat" : "name"],
+              )
+            );
+          if (sortKey === "gap_desc") {
+            var gA = Math.max(0, a.reorder - a.stock);
+            var gB = Math.max(0, b.reorder - b.stock);
+            return dir * (gB - gA);
+          }
+          return 0;
+        });
+
+        // Update sort indicators
+        ["idx", "name", "cat", "stock_asc", "gap_desc", "status"].forEach(
+          function (k) {
+            var el = document.getElementById("srt-" + k);
+            if (!el) return;
+            el.textContent =
+              sortKey === k ? (invSortDir > 0 ? " ▲" : " ▼") : " ↕";
+            el.style.opacity = sortKey === k ? "1" : "0.3";
+          },
+        );
+
+        // Pagination
+        var total = rows.length;
+        var totalPages =
+          perPage >= 9999 ? 1 : Math.max(1, Math.ceil(total / perPage));
+        if (invCurrentPage > totalPages) invCurrentPage = totalPages;
+        var startIdx = perPage >= 9999 ? 0 : (invCurrentPage - 1) * perPage;
+        var endIdx =
+          perPage >= 9999 ? total : Math.min(startIdx + perPage, total);
+        var pageRows = rows.slice(startIdx, endIdx);
+
+        var statusColors = {
+          Critical: { bg: "#fdecea", fg: "#c0392b", emoji: "🔴" },
+          Low: { bg: "#fef4e6", fg: "#e67e22", emoji: "🟡" },
+          OK: { bg: "#e8f8f2", fg: "#0f6e56", emoji: "🟢" },
+          Overstock: { bg: "#e8f0fe", fg: "#1a3a5c", emoji: "⬆" },
+        };
+
+        var tbody = document.getElementById("inv-tbody");
+        if (!tbody) return;
+
+        if (pageRows.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="13" style="text-align:center;padding:28px;color:#8a95a3;font-size:13px">No items match the current filters.</td></tr>';
+        } else {
+          tbody.innerHTML = pageRows
+            .map(function (i, idx) {
+              var sc = statusColors[i.status] || statusColors.OK;
+              var fillPct = Math.min(
+                100,
+                Math.round((i.stock / i.maxCap) * 100),
+              );
+              var barColor =
+                i.status === "Critical"
+                  ? "#c0392b"
+                  : i.status === "Low"
+                    ? "#e67e22"
+                    : i.status === "Overstock"
+                      ? "#1a3a5c"
+                      : "#0f6e56";
+              var stockColor =
+                i.status === "Critical"
+                  ? "color:#c0392b;font-weight:700"
+                  : i.status === "Low"
+                    ? "color:#e67e22;font-weight:700"
+                    : i.status === "Overstock"
+                      ? "color:#1a3a5c;font-weight:700"
+                      : "color:#0f6e56;font-weight:700";
+              var shortfall = Math.max(0, i.reorder - i.stock);
+              var shortfallCell =
+                shortfall > 0
+                  ? '<span style="color:#c0392b;font-weight:700">−' +
+                    shortfall.toLocaleString() +
+                    "</span>"
+                  : '<span style="color:#0f6e56">+' +
+                    (i.stock - i.reorder).toLocaleString() +
+                    "</span>";
+              var stockValue = ((i.stock * i.unitCost) / 1000).toFixed(1);
+              var rowBg =
+                i.status === "Critical"
+                  ? 'style="background:#fffafa"'
+                  : i.status === "Overstock"
+                    ? 'style="background:#fafcff"'
+                    : "";
+              return (
+                "<tr " +
+                rowBg +
+                ">" +
+                '<td style="color:#8a95a3;font-size:11px">' +
+                (startIdx + idx + 1) +
+                "</td>" +
+                '<td><b style="font-size:12px">' +
+                i.name +
+                '</b><br><span style="font-size:10px;color:#8a95a3;font-family:monospace">' +
+                i.sku +
+                "</span></td>" +
+                '<td><span style="font-size:10px;padding:2px 8px;border-radius:8px;background:#eef2f7;color:#4a5568;white-space:nowrap">' +
+                i.cat +
+                "</span></td>" +
+                '<td style="' +
+                stockColor +
+                '">' +
+                i.stock.toLocaleString() +
+                "</td>" +
+                "<td>" +
+                i.reorder.toLocaleString() +
+                "</td>" +
+                '<td style="color:#8a95a3">' +
+                i.maxCap.toLocaleString() +
+                "</td>" +
+                "<td>" +
+                shortfallCell +
+                "</td>" +
+                '<td><div style="width:90px;background:#eef2f7;border-radius:4px;height:10px"><div style="width:' +
+                fillPct +
+                "%;background:" +
+                barColor +
+                ';height:10px;border-radius:4px;max-width:100%;transition:width .4s"></div></div><span style="font-size:9px;color:#8a95a3">' +
+                fillPct +
+                "%</span></td>" +
+                '<td style="font-size:11px">$' +
+                i.unitCost.toFixed(2) +
+                "</td>" +
+                '<td style="font-size:11px;font-weight:700">$' +
+                stockValue +
+                "K</td>" +
+                '<td style="font-size:11px;color:#4a5568;white-space:nowrap">' +
+                i.supplier +
+                "</td>" +
+                '<td style="font-size:11px;white-space:nowrap">' +
+                i.leadDays +
+                "d</td>" +
+                '<td><span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:' +
+                sc.bg +
+                ";color:" +
+                sc.fg +
+                ';white-space:nowrap">' +
+                i.status +
+                " " +
+                sc.emoji +
+                "</span></td>" +
+                "</tr>"
+              );
+            })
+            .join("");
+        }
+
+        // Update counters
+        var countEl = document.getElementById("invCount");
+        if (countEl)
+          countEl.textContent = total + " / " + INV_DATA.length + " SKUs";
+
+        var rangeEl = document.getElementById("inv-page-range");
+        if (rangeEl)
+          rangeEl.textContent =
+            total > 0
+              ? "Showing " +
+                (startIdx + 1) +
+                "–" +
+                endIdx +
+                " of " +
+                total +
+                " items"
+              : "No items";
+
+        var infoEl = document.getElementById("inv-page-info");
+        if (infoEl)
+          infoEl.textContent =
+            total +
+            " / " +
+            INV_DATA.length +
+            " SKUs · Page " +
+            invCurrentPage +
+            " of " +
+            totalPages;
+
+        // Build pagination buttons
+        var btnsEl = document.getElementById("inv-page-btns");
+        if (!btnsEl || perPage >= 9999) {
+          if (btnsEl) btnsEl.innerHTML = "";
+          return;
+        }
+
+        var btnStyle =
+          "padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid #dde3ec;background:#fff;color:var(--text2);font-family:'Barlow',sans-serif;";
+        var activeBtnStyle =
+          "padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--brand);background:var(--brand);color:#fff;font-family:'Barlow',sans-serif;";
+
+        var html = "";
+        // Prev button
+        html +=
+          '<button style="' +
+          btnStyle +
+          (invCurrentPage === 1 ? "opacity:.4;cursor:default" : "") +
+          '" onclick="if(' +
+          invCurrentPage +
+          ">1){invCurrentPage=" +
+          (invCurrentPage - 1) +
+          ';renderInvTable()}">‹ Prev</button>';
+
+        // Page number buttons — show max 7 pages with ellipsis
+        var maxBtns = 7;
+        var pages = [];
+        if (totalPages <= maxBtns) {
+          for (var p = 1; p <= totalPages; p++) pages.push(p);
+        } else {
+          pages.push(1);
+          if (invCurrentPage > 3) pages.push("…");
+          var lo = Math.max(2, invCurrentPage - 1);
+          var hi = Math.min(totalPages - 1, invCurrentPage + 1);
+          for (var p2 = lo; p2 <= hi; p2++) pages.push(p2);
+          if (invCurrentPage < totalPages - 2) pages.push("…");
+          pages.push(totalPages);
+        }
+        pages.forEach(function (p) {
+          if (p === "…") {
+            html +=
+              '<span style="padding:4px 6px;font-size:11px;color:#8a95a3">…</span>';
+          } else {
+            var isActive = p === invCurrentPage;
+            html +=
+              '<button style="' +
+              (isActive ? activeBtnStyle : btnStyle) +
+              '" onclick="invCurrentPage=' +
+              p +
+              ';renderInvTable()">' +
+              p +
+              "</button>";
+          }
+        });
+
+        // Next button
+        html +=
+          '<button style="' +
+          btnStyle +
+          (invCurrentPage === totalPages ? "opacity:.4;cursor:default" : "") +
+          '" onclick="if(' +
+          invCurrentPage +
+          "<" +
+          totalPages +
+          "){invCurrentPage=" +
+          (invCurrentPage + 1) +
+          ';renderInvTable()}">Next ›</button>';
+
+        btnsEl.innerHTML = html;
+      }
+
+      function resetInvFilters() {
+        var s = document.getElementById("invSearch");
+        if (s) s.value = "";
+        var c = document.getElementById("invCat");
+        if (c) c.value = "all";
+        var st = document.getElementById("invStatus");
+        if (st) st.value = "all";
+        var so = document.getElementById("invSort");
+        if (so) so.value = "status";
+        invCurrentPage = 1;
+        invActiveSortKey = "status";
+        invSortDir = 1;
+        renderInvTable();
+      }
+
+      // ── INITIAL RENDER ──
+      buildCharts(getFilteredData());
+      renderInvTable();
+    </script>
+  </body>
+</html>
